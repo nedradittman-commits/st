@@ -1,0 +1,2025 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1120" />
+  <title>VEHISAFE — نظام إدارة المركبات والهوية البصرية</title>
+  <style>
+    :root {
+      --bg-base: #070d18;
+      --bg-surface: #0f172a;
+      --bg-elevated: #162238;
+      --bg-hover: #1e2d48;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.35);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-soft: #64748b;
+      --primary: #0ea5e9;
+      --primary-hover: #0284c7;
+      --primary-glow: rgba(14, 165, 233, 0.18);
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --rose: #f43f5e;
+      --rose-bg: rgba(244, 63, 94, 0.14);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --nav-height: 68px;
+      --sidebar-width: 260px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Tahoma, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .app-shell { display: flex; min-height: 100vh; width: 100%; }
+
+    .sidebar {
+      display: none;
+      width: var(--sidebar-width);
+      background: var(--bg-surface);
+      border-inline-end: 1px solid var(--border);
+      flex-direction: column;
+      position: fixed;
+      top: 0; bottom: 0; inset-inline-start: 0;
+      z-index: 40;
+      padding: 20px 14px;
+    }
+
+    .brand {
+      display: flex; align-items: center; gap: 12px;
+      padding: 8px 10px 20px; border-bottom: 1px solid var(--border); margin-bottom: 16px;
+    }
+
+    .brand-icon {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      box-shadow: 0 4px 16px rgba(14, 165, 233, 0.35);
+    }
+
+    .brand-title { font-size: 1.2rem; font-weight: 800; letter-spacing: 0.04em; color: #fff; }
+    .brand-sub { font-size: 0.72rem; color: var(--text-muted); line-height: 1.3; }
+
+    .nav-list { display: flex; flex-direction: column; gap: 6px; flex: 1; overflow-y: auto; }
+
+    .nav-btn {
+      display: flex; align-items: center; gap: 12px; width: 100%;
+      padding: 12px 14px; border: 1px solid transparent; border-radius: var(--radius-sm);
+      background: transparent; color: var(--text-muted); font-family: inherit;
+      font-size: 0.94rem; font-weight: 600; cursor: pointer; transition: all 0.18s ease; text-align: start;
+    }
+
+    .nav-btn:hover { background: var(--bg-elevated); color: var(--text-main); }
+    .nav-btn.active { background: var(--primary-glow); color: #38bdf8; border-color: var(--border-strong); }
+    .nav-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
+
+    .sidebar-footer { padding-top: 14px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+
+    .main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; padding-bottom: calc(var(--nav-height) + 20px); }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(11, 17, 32, 0.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border); padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .mobile-logo {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    .page-title-wrap { min-width: 0; }
+    .page-title { font-size: 1.05rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .page-subtitle { font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .lang-btn {
+      padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+      background: var(--bg-elevated); color: var(--text-main); font-family: inherit;
+      font-size: 0.82rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+
+    .content { padding: 16px; max-width: 1280px; width: 100%; margin: 0 auto; }
+    .view-section { display: none; animation: fadeIn 0.2s ease; }
+    .view-section.active { display: block; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px; margin-bottom: 16px; }
+    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+    .card-title { font-size: 1rem; font-weight: 700; color: var(--text-main); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+    .kpi-card {
+      background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 14px; display: flex; flex-direction: column; gap: 6px; position: relative; overflow: hidden;
+    }
+    .kpi-card::after { content: ""; position: absolute; inset-inline-start: 0; top: 0; bottom: 0; width: 3px; background: var(--accent, var(--primary)); }
+    .kpi-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
+    .kpi-value { font-size: 1.55rem; font-weight: 800; color: var(--text-main); line-height: 1.1; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 18px; border-radius: var(--radius-sm); border: 1px solid transparent;
+      font-family: inherit; font-size: 0.92rem; font-weight: 700; cursor: pointer;
+      transition: all 0.16s ease; text-decoration: none; min-height: 46px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-sm { padding: 8px 12px; font-size: 0.82rem; min-height: 36px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-emerald { background: var(--emerald); color: #052e16; }
+    .btn-amber { background: var(--amber); color: #451a03; }
+    .btn-rose { background: var(--rose); color: #fff; }
+    .btn-ghost { background: var(--bg-elevated); border-color: var(--border); color: var(--text-main); }
+    .btn-ghost:hover { background: var(--bg-hover); }
+    .btn-block { width: 100%; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-label { font-size: 0.84rem; font-weight: 600; color: var(--text-main); }
+    .req { color: var(--rose); }
+    .form-control {
+      width: 100%; padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+      background: var(--bg-base); color: var(--text-main); font-family: inherit; font-size: 0.96rem; outline: none;
+    }
+    .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); }
+    textarea.form-control { min-height: 78px; resize: vertical; }
+
+    .photo-box {
+      border: 1.5px dashed rgba(56, 189, 248, 0.4); border-radius: var(--radius-md);
+      background: rgba(14, 165, 233, 0.04); padding: 16px; text-align: center;
+    }
+    .photo-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .photo-preview-wrap {
+      position: relative; display: none; margin-top: 10px; border-radius: var(--radius-sm);
+      overflow: hidden; border: 1px solid var(--border); background: #000;
+    }
+    .photo-preview-wrap img { width: 100%; max-height: 280px; object-fit: contain; display: block; }
+    .photo-remove-btn {
+      position: absolute; top: 8px; inset-inline-end: 8px; background: rgba(244, 63, 94, 0.92);
+      color: #fff; border: none; border-radius: 8px; padding: 6px 10px; font-weight: 700; cursor: pointer;
+    }
+
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; white-space: nowrap; }
+    .badge-cyan { background: var(--primary-glow); color: #38bdf8; }
+    .badge-emerald { background: var(--emerald-bg); color: #34d399; }
+    .badge-amber { background: var(--amber-bg); color: #fbbf24; }
+    .badge-rose { background: var(--rose-bg); color: #fb7185; }
+    .badge-slate { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; }
+    .chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .disclaimer-banner {
+      background: var(--amber-bg); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: var(--radius-md);
+      padding: 14px; margin-bottom: 16px; display: flex; gap: 12px; align-items: flex-start; color: #fde68a; font-size: 0.86rem;
+    }
+
+    .filter-bar { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
+    .vehicle-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .vehicle-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; display: flex; flex-direction: column; }
+    .vehicle-thumb { width: 100%; height: 170px; background: #020617; object-fit: cover; display: block; }
+    .vehicle-thumb-placeholder { width: 100%; height: 140px; background: var(--bg-elevated); display: flex; align-items: center; justify-content: center; color: var(--text-soft); font-size: 0.85rem; }
+    .vehicle-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .vehicle-meta-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.82rem; color: var(--text-muted); }
+
+    .ops-list { display: flex; flex-direction: column; gap: 10px; }
+    .op-item {
+      background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 12px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: border-color 0.15s ease;
+    }
+    .op-item:hover { border-color: var(--border-strong); }
+    .op-item.cancelled { opacity: 0.72; border-style: dashed; }
+    .op-thumb { width: 58px; height: 58px; border-radius: 8px; object-fit: cover; background: #020617; flex-shrink: 0; }
+    .op-info { flex: 1; min-width: 0; }
+    .op-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
+    .op-plate { font-weight: 800; font-size: 0.98rem; color: #fff; }
+    .op-sub { font-size: 0.78rem; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .compare-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .compare-pane { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px; }
+    .compare-img { width: 100%; height: 240px; object-fit: contain; background: #020617; border-radius: var(--radius-sm); border: 1px solid var(--border); margin-bottom: 10px; }
+    .gallery-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
+    .gallery-strip img { width: 78px; height: 78px; border-radius: 8px; object-fit: cover; border: 2px solid transparent; cursor: pointer; flex-shrink: 0; }
+    .gallery-strip img.selected { border-color: var(--primary); }
+
+    .empty-state { text-align: center; padding: 36px 16px; color: var(--text-muted); }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 4px; }
+    .tab-btn {
+      padding: 9px 16px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--bg-elevated); color: var(--text-muted); font-family: inherit;
+      font-size: 0.85rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .table-wrap { overflow-x: auto; width: 100%; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: start; white-space: nowrap; }
+    th { color: var(--text-muted); font-weight: 700; background: var(--bg-elevated); }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: var(--nav-height);
+      background: rgba(11, 17, 32, 0.96); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-around; z-index: 40; padding: 0 4px;
+    }
+    .bnav-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      background: transparent; border: none; color: var(--text-muted); font-family: inherit;
+      font-size: 0.65rem; font-weight: 600; padding: 6px 4px; cursor: pointer; flex: 1; min-width: 0;
+    }
+    .bnav-btn svg { width: 21px; height: 21px; }
+    .bnav-btn.active { color: #38bdf8; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(4px);
+      z-index: 60; display: none; align-items: flex-end; justify-content: center; padding: 0;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--bg-surface); border: 1px solid var(--border); border-radius: 20px 20px 0 0;
+      width: 100%; max-width: 760px; max-height: 92vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--shadow);
+    }
+    .modal-header { padding: 16px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .modal-title { font-size: 1.05rem; font-weight: 800; }
+    .modal-close { background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text-main); width: 34px; height: 34px; border-radius: 10px; cursor: pointer; font-size: 1.1rem; font-weight: 700; }
+    .modal-body { padding: 16px 18px; overflow-y: auto; flex: 1; }
+    .modal-footer { padding: 14px 18px; border-top: 1px solid var(--border); display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+
+    .toast-container { position: fixed; top: 72px; inset-inline-end: 16px; z-index: 90; display: flex; flex-direction: column; gap: 8px; max-width: calc(100vw - 32px); width: 360px; pointer-events: none; }
+    .toast {
+      pointer-events: auto; background: var(--bg-elevated); border: 1px solid var(--border);
+      border-inline-start: 4px solid var(--primary); border-radius: var(--radius-sm);
+      padding: 12px 14px; color: var(--text-main); font-size: 0.86rem; font-weight: 600; box-shadow: var(--shadow); animation: fadeIn 0.2s ease;
+    }
+    .toast.success { border-inline-start-color: var(--emerald); }
+    .toast.warning { border-inline-start-color: var(--amber); }
+    .toast.error { border-inline-start-color: var(--rose); }
+
+    @media (min-width: 768px) {
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+      .form-grid { grid-template-columns: repeat(2, 1fr); }
+      .form-group.full { grid-column: 1 / -1; }
+      .filter-bar { grid-template-columns: repeat(3, 1fr); }
+      .vehicle-grid { grid-template-columns: repeat(2, 1fr); }
+      .compare-grid { grid-template-columns: repeat(2, 1fr); }
+      .modal-backdrop { align-items: center; padding: 20px; }
+      .modal { border-radius: 18px; }
+    }
+
+    @media (min-width: 1024px) {
+      .sidebar { display: flex; }
+      .bottom-nav { display: none; }
+      .mobile-logo { display: none; }
+      .main-area { margin-inline-start: var(--sidebar-width); padding-bottom: 24px; }
+      .vehicle-grid { grid-template-columns: repeat(3, 1fr); }
+      .kpi-grid { grid-template-columns: repeat(6, 1fr); }
+      .content { padding: 22px 26px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">VEHISAFE</div>
+          <div class="brand-sub" data-i18n="appDesc">نظام إدارة المركبات والهوية البصرية</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="sidebarNav"></nav>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-primary btn-block" onclick="app.navigate('entry')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
+          <span data-i18n="newEntry">تسجيل دخول مركبة</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="mobile-logo">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="m9 12 2 2 4-4"/>
+            </svg>
+          </div>
+          <div class="page-title-wrap">
+            <div class="page-title" id="topbarTitle">لوحة التحكم</div>
+            <div class="page-subtitle" data-i18n="appDesc">نظام إدارة المركبات والهوية البصرية</div>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="lang-btn" id="langToggleBtn" onclick="app.toggleLanguage()">
+            <span id="langToggleLabel">EN</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- 1. Dashboard -->
+        <section id="view-dashboard" class="view-section active">
+          <div class="kpi-grid" id="kpiGrid"></div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" data-i18n="quickActions">إجراءات سريعة</div>
+              <button class="btn btn-primary btn-sm" onclick="app.navigate('entry')" data-i18n="newEntry">تسجيل دخول مركبة</button>
+            </div>
+            <div class="chips-wrap">
+              <button class="btn btn-ghost btn-sm" onclick="app.navigate('archive')" data-i18n="navArchive">الأرشيف</button>
+              <button class="btn btn-ghost btn-sm" onclick="app.navigate('matching')" data-i18n="navMatching">مطابقة الهوية البصرية</button>
+              <button class="btn btn-ghost btn-sm" onclick="app.navigate('reports')" data-i18n="navReports">التقارير</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" data-i18n="recentOperations">أحدث العمليات</div>
+              <button class="btn btn-ghost btn-sm" onclick="app.navigate('operations')" data-i18n="viewAll">عرض الكل</button>
+            </div>
+            <div id="recentOpsContainer"></div>
+          </div>
+        </section>
+
+        <!-- 2. Vehicle Entry -->
+        <section id="view-entry" class="view-section">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" data-i18n="entryFormTitle">نموذج تسجيل دخول مركبة</div>
+              <span class="badge badge-cyan" data-i18n="offlineBadge">تخزين محلي آمن</span>
+            </div>
+
+            <form id="entryForm" onsubmit="app.handleEntrySubmit(event)">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label"><span data-i18n="plateNumber">رقم اللوحة</span> <span class="req">*</span></label>
+                  <input type="text" id="entryPlate" class="form-control" required maxlength="40" placeholder="مثال: بغداد 12345 أ" />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label"><span data-i18n="quantity">الكمية (لتر)</span> <span class="req">*</span></label>
+                  <input type="number" step="0.01" min="0" max="100000" id="entryQuantity" class="form-control" required placeholder="0.00" />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" data-i18n="vehicleCategory">فئة المركبة</label>
+                  <select id="entryCategory" class="form-control">
+                    <option value="private" data-i18n="catPrivate">خصوصي</option>
+                    <option value="taxi" data-i18n="catTaxi">أجرة</option>
+                    <option value="cargo" data-i18n="catCargo">حمل</option>
+                    <option value="heavy" data-i18n="catHeavy">ثقيلة</option>
+                    <option value="other" data-i18n="catOther">أخرى</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" data-i18n="transactionType">نوع المعاملة</label>
+                  <select id="entryTxType" class="form-control">
+                    <option value="private" data-i18n="txPrivate">خصوصي</option>
+                    <option value="taxi" data-i18n="txTaxi">أجرة</option>
+                    <option value="cargo" data-i18n="txCargo">حمل</option>
+                    <option value="inspection" data-i18n="txInspection">فحص</option>
+                    <option value="temporary" data-i18n="txTemporary">مؤقت</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" data-i18n="shift">المناوبة</label>
+                  <input type="text" id="entryShift" list="shiftOptions" class="form-control" maxlength="40" placeholder="صباحية / مسائية / ليلية" />
+                  <datalist id="shiftOptions">
+                    <option value="صباحية"></option>
+                    <option value="مسائية"></option>
+                    <option value="ليلية"></option>
+                  </datalist>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label"><span data-i18n="operatorName">اسم العامل</span> <span class="req">*</span></label>
+                  <input type="text" id="entryOperator" class="form-control" required maxlength="80" />
+                </div>
+
+                <div class="form-group full">
+                  <label class="form-label" data-i18n="vehicleImage">صورة المركبة</label>
+                  <div class="photo-box">
+                    <input type="file" id="cameraInput" accept="image/jpeg,image/png,image/webp" capture="environment" style="display:none" onchange="app.handleImageSelected(event)" />
+                    <input type="file" id="galleryInput" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="app.handleImageSelected(event)" />
+                    <div class="photo-actions">
+                      <button type="button" class="btn btn-primary" onclick="document.getElementById('cameraInput').click()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                        <span data-i18n="openCamera">كاميرا الهاتف</span>
+                      </button>
+                      <button type="button" class="btn btn-ghost" onclick="document.getElementById('galleryInput').click()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                        <span data-i18n="uploadGallery">اختر من المعرض</span>
+                      </button>
+                    </div>
+                    <div style="font-size:0.76rem;color:var(--text-muted);" data-i18n="photoHint">يتم التحقق من الصورة وضغطها محلياً (JPEG/PNG/WEBP، حد أقصى 10MB قبل الضغط).</div>
+                    <div class="photo-preview-wrap" id="entryPhotoPreviewWrap">
+                      <img id="entryPhotoPreview" alt="Preview" />
+                      <button type="button" class="photo-remove-btn" onclick="app.clearEntryPhoto()">✕</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-group full">
+                  <label class="form-label" data-i18n="notes">ملاحظات</label>
+                  <textarea id="entryNotes" class="form-control" maxlength="500" placeholder="..."></textarea>
+                </div>
+              </div>
+
+              <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+                <button type="submit" class="btn btn-emerald" style="flex:1;min-width:180px;">
+                  <span data-i18n="saveOperation">حفظ العملية</span>
+                </button>
+                <button type="button" class="btn btn-ghost" onclick="app.resetEntryForm()" data-i18n="resetForm">مسح الحقول</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- 3. Archive -->
+        <section id="view-archive" class="view-section">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" data-i18n="archiveTitle">أرشيف المركبات المسجلة</div>
+              <span class="badge badge-cyan" id="archiveCountBadge">0</span>
+            </div>
+            <div class="filter-bar" style="grid-template-columns:1fr auto;">
+              <input type="text" id="archiveSearch" class="form-control" oninput="app.renderArchive()" data-i18n-placeholder="searchArchivePlaceholder" placeholder="بحث برقم اللوحة أو Vehicle ID..." />
+              <select id="archiveStatusFilter" class="form-control" onchange="app.renderArchive()">
+                <option value="all" data-i18n="allStatuses">جميع الحالات</option>
+                <option value="needs_review" data-i18n="statusNeedsReview">تحتاج مراجعة</option>
+                <option value="verified" data-i18n="statusVerified">موثّقة</option>
+              </select>
+            </div>
+            <div id="archiveGrid" class="vehicle-grid"></div>
+          </div>
+        </section>
+
+        <!-- 4. Operations Log -->
+        <section id="view-operations" class="view-section">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" data-i18n="opsLogTitle">سجل العمليات</div>
+              <span class="badge badge-cyan" id="opsCountBadge">0</span>
+            </div>
+            <div class="filter-bar">
+              <input type="text" id="opsFilterSearch" class="form-control" oninput="app.renderOperations()" data-i18n-placeholder="searchOpsPlaceholder" placeholder="رقم اللوحة أو Vehicle ID أو العملية..." />
+              <input type="date" id="opsFilterDate" class="form-control" onchange="app.renderOperations()" />
+              <input type="text" id="opsFilterOperator" class="form-control" oninput="app.renderOperations()" data-i18n-placeholder="filterOperator" placeholder="تصفية حسب العامل..." />
+              <select id="opsFilterTxType" class="form-control" onchange="app.renderOperations()">
+                <option value="all" data-i18n="allTxTypes">جميع المعاملات</option>
+                <option value="private" data-i18n="txPrivate">خصوصي</option>
+                <option value="taxi" data-i18n="txTaxi">أجرة</option>
+                <option value="cargo" data-i18n="txCargo">حمل</option>
+                <option value="inspection" data-i18n="txInspection">فحص</option>
+                <option value="temporary" data-i18n="txTemporary">مؤقت</option>
+              </select>
+              <select id="opsFilterStatus" class="form-control" onchange="app.renderOperations()">
+                <option value="all" data-i18n="allStatuses">جميع الحالات</option>
+                <option value="completed" data-i18n="statusCompleted">مكتملة</option>
+                <option value="needs_review" data-i18n="statusNeedsReview">تحتاج مراجعة</option>
+                <option value="cancelled" data-i18n="statusCancelled">ملغاة</option>
+              </select>
+              <input type="text" id="opsFilterShift" class="form-control" oninput="app.renderOperations()" data-i18n-placeholder="filterShift" placeholder="تصفية حسب المناوبة..." />
+              <button class="btn btn-ghost" onclick="app.clearOpsFilters()" data-i18n="clearFilters">مسح التصفية</button>
+            </div>
+            <div id="opsListContainer" class="ops-list"></div>
+          </div>
+        </section>
+
+        <!-- 5. Visual Identity Matching -->
+        <section id="view-matching" class="view-section">
+          <div class="disclaimer-banner">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <div>
+              <strong data-i18n="aiDisclaimerTitle">تنويه هام:</strong>
+              <span data-i18n="aiDisclaimerText">لا تتوفر أي تقنيات AI أو OCR أو Face Recognition أو Image Embeddings في هذه النسخة. المطابقة بصرية بشرية فقط ولا يتم دمج المركبات تلقائياً.</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" data-i18n="identityDecisionsHistory">سجل قرارات الهوية (قابل للتراجع الإداري)</div>
+              <span class="badge badge-slate" data-i18n="noAuthBadge">بدون مصادقة أو صلاحيات (RBAC)</span>
+            </div>
+            <div class="disclaimer-banner" style="margin-bottom:10px;">
+              <div data-i18n="noAuthNotice">تنويه أمني: لا يوجد نظام تسجيل دخول أو تحقق من هوية المستخدم أو صلاحيات محمية (RBAC) في هذه النسخة المستقلة؛ أسماء المنفذين إقرارات تدقيق فقط.</div>
+            </div>
+            <div id="identityDecisionsList"></div>
+          </div>
+        </section>
+
+        <!-- 6. Reports, Backup & Audit Trail -->
+        <section id="view-reports" class="view-section">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" data-i18n="reportsTitle">التقارير والتصدير</div>
+              <div class="chips-wrap">
+                <button class="btn btn-primary btn-sm" onclick="app.exportCSV()">CSV (Excel)</button>
+                <button class="btn btn-ghost btn-sm" onclick="app.exportReportJSON()">JSON</button>
+              </div>
+            </div>
+
+            <div class="tabs">
+              <button class="tab-btn active" data-report="daily" onclick="app.setReportPeriod('daily')" data-i18n="reportDaily">تقرير يومي</button>
+              <button class="tab-btn" data-report="weekly" onclick="app.setReportPeriod('weekly')" data-i18n="reportWeekly">تقرير أسبوعي (أحد–سبت)</button>
+              <button class="tab-btn" data-report="monthly" onclick="app.setReportPeriod('monthly')" data-i18n="reportMonthly">تقرير شهري</button>
+              <button class="tab-btn" data-report="custom" onclick="app.setReportPeriod('custom')" data-i18n="reportCustom">نطاق مخصص</button>
+            </div>
+
+            <div id="customRangeBar" class="form-grid" style="display:none;margin-bottom:14px;">
+              <div class="form-group">
+                <label class="form-label" data-i18n="dateFrom">من تاريخ</label>
+                <input type="date" id="reportDateFrom" class="form-control" onchange="app.renderReports()" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" data-i18n="dateTo">إلى تاريخ</label>
+                <input type="date" id="reportDateTo" class="form-control" onchange="app.renderReports()" />
+              </div>
+            </div>
+
+            <div id="reportSummaryArea"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" data-i18n="backupTitle">النسخ الاحتياطي والاستعادة</div>
+            </div>
+            <div class="disclaimer-banner" style="margin-bottom:12px;">
+              <div data-i18n="storageWarning">تنبيه التخزين: مساحة IndexedDB محدودة بسعة المتصفح والجهاز (وليست غير محدودة). يُنصح بتصدير نسخة احتياطية دورية.</div>
+            </div>
+            <div class="chips-wrap">
+              <button class="btn btn-emerald" onclick="app.exportFullBackup()">
+                <span data-i18n="exportBackup">تصدير نسخة احتياطية كاملة</span>
+              </button>
+              <input type="file" id="restoreBackupInput" accept=".json,application/json" style="display:none" onchange="app.importFullBackup(event)" />
+              <button class="btn btn-ghost" onclick="document.getElementById('restoreBackupInput').click()">
+                <span data-i18n="restoreBackup">استعادة نسخة احتياطية ذرية</span>
+              </button>
+              <button class="btn btn-rose" onclick="app.openClearAllModal()" data-i18n="clearAllData">مسح جميع البيانات</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" data-i18n="auditTrailTitle">سجل التدقيق غير القابل للتعديل (Audit Log)</div>
+              <span class="badge badge-slate" id="auditCountBadge">0</span>
+            </div>
+            <div id="auditLogContainer"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" id="bottomNav"></nav>
+
+  <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) app.closeModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title" id="modalTitle"></div>
+        <button class="modal-close" onclick="app.closeModal()">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer" id="modalFooter"></div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    const I18N = {
+      ar: {
+        appDesc: 'نظام إدارة المركبات والهوية البصرية',
+        navDashboard: 'لوحة التحكم', navEntry: 'تسجيل دخول', navArchive: 'الأرشيف',
+        navOperations: 'العمليات', navMatching: 'المطابقة', navReports: 'التقارير والتدقيق',
+        newEntry: 'تسجيل دخول مركبة', quickActions: 'إجراءات سريعة', recentOperations: 'أحدث العمليات',
+        viewAll: 'عرض الكل', offlineBadge: 'IndexedDB v2 محلي',
+        kpiVehicles: 'المركبات المسجلة', kpiOps: 'عدد العمليات', kpiToday: 'عمليات اليوم',
+        kpiCompleted: 'المكتملة', kpiTotalQty: 'مجموع الكميات (مكتملة)', kpiReview: 'تحتاج مراجعة',
+        entryFormTitle: 'نموذج تسجيل دخول مركبة', plateNumber: 'رقم اللوحة', quantity: 'الكمية (لتر)',
+        vehicleCategory: 'فئة المركبة', transactionType: 'نوع المعاملة', shift: 'المناوبة',
+        operatorName: 'اسم العامل', vehicleImage: 'صورة المركبة', openCamera: 'كاميرا الهاتف',
+        uploadGallery: 'اختر من المعرض', photoHint: 'يتم التحقق من الصورة وضغطها محلياً (JPEG/PNG/WEBP، حد أقصى 10MB قبل الضغط).',
+        notes: 'ملاحظات', saveOperation: 'حفظ العملية', resetForm: 'مسح الحقول',
+        catPrivate: 'خصوصي', catTaxi: 'أجرة', catCargo: 'حمل', catHeavy: 'ثقيلة', catOther: 'أخرى',
+        txPrivate: 'خصوصي', txTaxi: 'أجرة', txCargo: 'حمل', txInspection: 'فحص', txTemporary: 'مؤقت',
+        archiveTitle: 'أرشيف المركبات المسجلة', searchArchivePlaceholder: 'بحث برقم اللوحة أو Vehicle ID...',
+        allStatuses: 'جميع الحالات', statusNeedsReview: 'تحتاج مراجعة', statusVerified: 'موثّقة',
+        statusCompleted: 'مكتملة', statusCancelled: 'ملغاة',
+        opsLogTitle: 'سجل العمليات', searchOpsPlaceholder: 'رقم اللوحة أو Vehicle ID أو العملية...',
+        filterOperator: 'تصفية حسب العامل...', allTxTypes: 'جميع المعاملات', filterShift: 'تصفية حسب المناوبة...',
+        clearFilters: 'مسح التصفية',
+        aiDisclaimerTitle: 'تنويه هام:',
+        aiDisclaimerText: 'لا تتوفر أي تقنيات AI أو OCR أو Face Recognition أو Image Embeddings في هذه النسخة. المطابقة بصرية بشرية فقط ولا يتم دمج المركبات تلقائياً.',
+        matchingSelectTitle: 'اختيار السجلات للمقارنة', currentEntryOp: 'العملية الحالية', candidateVehicle: 'المركبة المرشحة للمقارنة',
+        confirmSameVehicle: 'تأكيد نفس المركبة', rejectMatch: 'رفض المطابقة', linkNewPlate: 'ربط لوحة جديدة بمركبة موجودة',
+        decisionReason: 'سبب القرار (إلزامي)', decisionOperator: 'اسم العامل المنفذ (إلزامي)',
+        identityDecisionsHistory: 'سجل قرارات الهوية (قابل للتراجع الإداري)',
+        revertDecision: 'تراجع إداري موثق',
+        reportsTitle: 'التقارير والتصدير', reportDaily: 'تقرير يومي', reportWeekly: 'تقرير أسبوعي (أحد–سبت)',
+        reportMonthly: 'تقرير شهري', reportCustom: 'نطاق مخصص', dateFrom: 'من تاريخ', dateTo: 'إلى تاريخ',
+        backupTitle: 'النسخ الاحتياطي والاستعادة',
+        storageWarning: 'تنبيه التخزين: مساحة IndexedDB محدودة بسعة المتصفح والجهاز (وليست غير محدودة). يُنصح بتصدير نسخة احتياطية دورية.',
+        noAuthBadge: 'بدون مصادقة أو صلاحيات (RBAC)',
+        noAuthNotice: 'تنويه أمني: لا يوجد نظام تسجيل دخول أو تحقق من هوية المستخدم أو صلاحيات محمية (RBAC) في هذه النسخة المستقلة؛ أسماء المنفذين إقرارات تدقيق فقط.',
+        exportBackup: 'تصدير نسخة احتياطية كاملة', restoreBackup: 'استعادة نسخة احتياطية ذرية', clearAllData: 'مسح البيانات التشغيلية',
+        auditTrailTitle: 'سجل التدقيق غير القابل للتعديل (Audit Log)',
+        emptyVehicles: 'لا توجد مركبات مسجلة بعد.', emptyOps: 'لا توجد عمليات مطابقة.',
+        visits: 'عدد مرات الدخول', totalQty: 'مجموع الكميات المكتملة', lastEntry: 'آخر دخول', details: 'التفاصيل',
+        noImage: 'لا توجد صورة', byOperator: 'حسب العامل', byShift: 'حسب المناوبة',
+        close: 'إغلاق', cancelOp: 'إلغاء العملية', save: 'حفظ', cancel: 'إلغاء',
+        savedSuccess: 'تم الحفظ بنجاح.', cancelledSuccess: 'تم إلغاء العملية وتوثيقها في سجل التدقيق.',
+        errorStorage: 'حدث خطأ في التخزين المحلي أو تجاوز السعة.',
+        invalidQty: 'الكمية يجب أن تكون رقماً موجباً أو صفراً ضمن الحدود المسموحة.',
+        invalidImage: 'صيغة الصورة غير مدعومة أو حجمها يتجاوز 10MB.',
+        reasonRequired: 'يجب إدخال اسم العامل والسبب الموثق.',
+        plateConflict: 'رقم اللوحة مسجل بالفعل على مركبة أخرى. لا يمكن الدمج أو الربط التلقائي.',
+        selfMatchError: 'لا يمكن مقارنة العملية بنفسها.',
+        plateMatchTitle: 'تم العثور على مركبة بنفس رقم اللوحة',
+        linkExisting: 'ربط بالمركبة الحالية (يتطلب مراجعة)', createNewVehicle: 'إنشاء مركبة جديدة مستقلة',
+        flagForReview: 'تسجيل للمراجعة البصرية',
+        cancelOpTitle: 'إلغاء عملية (Soft Delete)', cancelReasonLabel: 'سبب الإلغاء (إلزامي)',
+        plateHistoryTitle: 'سجل تغييرات اللوحات (Plate History)', editReasonLabel: 'سبب التعديل (إلزامي)',
+        confirmClearTitle: 'تحذير: مسح البيانات التشغيلية (الاحتفاظ بسجل التدقيق)',
+        confirmClearBody: 'سيتم مسح المركبات والعمليات والإعدادات غير التدقيقية فقط، مع الإبقاء الكامل على سجل التدقيق (audit_logs) وإضافة سجل مسح موثق. أدخل اسم العامل والسبب.',
+        backupExported: 'تم تصدير النسخة الاحتياطية الكاملة.', backupRestored: 'تمت الاستعادة الذرية بنجاح.',
+        invalidBackup: 'فشل التحقق من النسخة الاحتياطية أو مراجع السجلات؛ لم يتم تعديل البيانات الحالية.'
+      },
+      en: {
+        appDesc: 'Vehicle & Visual Identity Management System',
+        navDashboard: 'Dashboard', navEntry: 'New Entry', navArchive: 'Archive',
+        navOperations: 'Operations', navMatching: 'Matching', navReports: 'Reports & Audit',
+        newEntry: 'New Vehicle Entry', quickActions: 'Quick Actions', recentOperations: 'Recent Operations',
+        viewAll: 'View All', offlineBadge: 'IndexedDB v2 Local',
+        kpiVehicles: 'Vehicles', kpiOps: 'Operations', kpiToday: 'Today',
+        kpiCompleted: 'Completed', kpiTotalQty: 'Completed Qty (L)', kpiReview: 'Needs Review',
+        entryFormTitle: 'Vehicle Entry Form', plateNumber: 'Plate Number', quantity: 'Quantity (L)',
+        vehicleCategory: 'Category', transactionType: 'Transaction Type', shift: 'Shift',
+        operatorName: 'Operator Name', vehicleImage: 'Vehicle Image', openCamera: 'Phone Camera',
+        uploadGallery: 'Gallery', photoHint: 'Validated & compressed locally (JPEG/PNG/WEBP, max 10MB before compression).',
+        notes: 'Notes', saveOperation: 'Save Operation', resetForm: 'Clear Fields',
+        catPrivate: 'Private', catTaxi: 'Taxi', catCargo: 'Cargo', catHeavy: 'Heavy', catOther: 'Other',
+        txPrivate: 'Private', txTaxi: 'Taxi', txCargo: 'Cargo', txInspection: 'Inspection', txTemporary: 'Temporary',
+        archiveTitle: 'Vehicles Archive', searchArchivePlaceholder: 'Search Plate or Vehicle ID...',
+        allStatuses: 'All Statuses', statusNeedsReview: 'Needs Review', statusVerified: 'Verified',
+        statusCompleted: 'Completed', statusCancelled: 'Cancelled',
+        opsLogTitle: 'Operations Log', searchOpsPlaceholder: 'Plate, Vehicle ID, or Operation ID...',
+        filterOperator: 'Filter by operator...', allTxTypes: 'All Types', filterShift: 'Filter by shift...',
+        clearFilters: 'Clear Filters',
+        aiDisclaimerTitle: 'Important Notice:',
+        aiDisclaimerText: 'No AI, OCR, Face Recognition, or Image Embeddings exist in this build. Manual human comparison only; no auto-merging.',
+        matchingSelectTitle: 'Select Records to Compare', currentEntryOp: 'Current Operation', candidateVehicle: 'Candidate Vehicle',
+        confirmSameVehicle: 'Confirm Same Vehicle', rejectMatch: 'Reject Match', linkNewPlate: 'Link New Plate to Vehicle',
+        decisionReason: 'Decision Reason (Required)', decisionOperator: 'Operator Name (Required)',
+        identityDecisionsHistory: 'Identity Decisions Log (Reversible)',
+        revertDecision: 'Documented Revert',
+        reportsTitle: 'Reports & Export', reportDaily: 'Daily', reportWeekly: 'Weekly (Sun–Sat)',
+        reportMonthly: 'Monthly', reportCustom: 'Custom Range', dateFrom: 'From Date', dateTo: 'To Date',
+        backupTitle: 'Backup & Restore',
+        storageWarning: 'Storage Notice: IndexedDB is bounded by browser/device quota (not unlimited). Export backups regularly.',
+        noAuthBadge: 'No Auth / No RBAC',
+        noAuthNotice: 'Security Notice: This standalone build has NO authentication, login, session verification, or RBAC; operator names are self-declared audit labels.',
+        exportBackup: 'Export Full Backup', restoreBackup: 'Atomic Restore Backup', clearAllData: 'Clear Operational Data',
+        auditTrailTitle: 'Immutable Audit Log',
+        emptyVehicles: 'No vehicles registered yet.', emptyOps: 'No matching operations.',
+        visits: 'Visits', totalQty: 'Completed Qty', lastEntry: 'Last Entry', details: 'Details',
+        noImage: 'No Image', byOperator: 'By Operator', byShift: 'By Shift',
+        close: 'Close', cancelOp: 'Cancel Operation', save: 'Save', cancel: 'Cancel',
+        savedSuccess: 'Saved successfully.', cancelledSuccess: 'Operation cancelled and recorded in Audit Log.',
+        errorStorage: 'Local storage or quota error.',
+        invalidQty: 'Quantity must be a valid non-negative number within limits.',
+        invalidImage: 'Unsupported image format or file exceeds 10MB.',
+        reasonRequired: 'Operator name and documented reason are required.',
+        plateConflict: 'Plate already belongs to another vehicle. Auto-merge/link is blocked.',
+        selfMatchError: 'Cannot compare an operation against itself.',
+        plateMatchTitle: 'Existing Vehicle Found with Same Plate',
+        linkExisting: 'Link to Existing Vehicle (Review)', createNewVehicle: 'Create Separate Vehicle',
+        flagForReview: 'Flag for Visual Review',
+        cancelOpTitle: 'Cancel Operation (Soft Delete)', cancelReasonLabel: 'Cancellation Reason (Required)',
+        plateHistoryTitle: 'Plate History', editReasonLabel: 'Edit Reason (Required)',
+        confirmClearTitle: 'Warning: Clear Operational Data (Audit Log Preserved)',
+        confirmClearBody: 'Clears vehicles, operations, and non-audit settings ONLY. Prior audit_logs are preserved and a documented clear_all entry is appended. Enter operator and reason.',
+        backupExported: 'Full backup exported.', backupRestored: 'Atomic backup restored.',
+        invalidBackup: 'Backup validation or referential integrity check failed; existing data was NOT modified.'
+      }
+    };
+
+    const NAV_ITEMS = [
+      { id: 'dashboard', labelKey: 'navDashboard', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>' },
+      { id: 'entry', labelKey: 'navEntry', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>' },
+      { id: 'archive', labelKey: 'navArchive', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8v13H3V8M1 3h22v5H1zM10 12h4"/></svg>' },
+      { id: 'operations', labelKey: 'navOperations', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>' },
+      { id: 'matching', labelKey: 'navMatching', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="18" rx="1"/><rect x="13" y="3" width="8" height="18" rx="1"/></svg>' },
+      { id: 'reports', labelKey: 'navReports', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>' }
+    ];
+
+    const ALLOWED_IMAGE_MIMES = ['image/jpeg', 'image/png', 'image/webp'];
+    const MAX_RAW_IMAGE_BYTES = 10 * 1024 * 1024;
+    const MAX_DATA_URL_LENGTH = 2.5 * 1024 * 1024;
+
+    /* IndexedDB v2 */
+    const DB = {
+      name: 'VEHISAFE_DB',
+      version: 2,
+      db: null,
+
+      open() {
+        return new Promise((resolve, reject) => {
+          if (!window.indexedDB) return reject(new Error('IndexedDB unavailable'));
+          const req = indexedDB.open(this.name, this.version);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains('vehicles')) {
+              db.createObjectStore('vehicles', { keyPath: 'id' });
+            }
+            if (!db.objectStoreNames.contains('operations')) {
+              const opStore = db.createObjectStore('operations', { keyPath: 'id' });
+              opStore.createIndex('vehicleId', 'vehicleId', { unique: false });
+              opStore.createIndex('status', 'status', { unique: false });
+            }
+            if (!db.objectStoreNames.contains('settings')) {
+              db.createObjectStore('settings', { keyPath: 'key' });
+            }
+            if (!db.objectStoreNames.contains('audit_logs')) {
+              const auditStore = db.createObjectStore('audit_logs', { keyPath: 'id' });
+              auditStore.createIndex('timestamp', 'timestamp', { unique: false });
+            }
+          };
+          req.onsuccess = (e) => { this.db = e.target.result; resolve(this.db); };
+          req.onerror = () => reject(req.error);
+        });
+      },
+
+      getAll(storeName) {
+        return new Promise((resolve, reject) => {
+          const tx = this.db.transaction(storeName, 'readonly');
+          const req = tx.objectStore(storeName).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+      },
+
+      get(storeName, key) {
+        return new Promise((resolve, reject) => {
+          const tx = this.db.transaction(storeName, 'readonly');
+          const req = tx.objectStore(storeName).get(key);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      },
+
+      writeAtomic(ops) {
+        return new Promise((resolve, reject) => {
+          const stores = [...new Set(ops.map(o => o.store))];
+          const tx = this.db.transaction(stores, 'readwrite');
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error || new Error('Transaction error'));
+          tx.onabort = () => reject(tx.error || new Error('Transaction aborted'));
+          for (const op of ops) {
+            const store = tx.objectStore(op.store);
+            if (op.type === 'put') store.put(op.value);
+            else if (op.type === 'clear') store.clear();
+          }
+        });
+      }
+    };
+
+    const app = {
+      lang: 'ar',
+      currentView: 'dashboard',
+      reportPeriod: 'daily',
+      vehicles: [],
+      operations: [],
+      auditLogs: [],
+      entryPhotoDataUrl: null,
+      selectedCompareImg: null,
+      modalActionMap: new Map(),
+
+      async init() {
+        try {
+          await DB.open();
+          const langSetting = await DB.get('settings', 'lang');
+          if (langSetting && (langSetting.value === 'ar' || langSetting.value === 'en')) {
+            this.lang = langSetting.value;
+          }
+          await this.reloadData();
+        } catch (err) {
+          console.error(err);
+          this.toast('error', this.t('errorStorage'));
+        }
+        this.bindDelegatedEvents();
+        this.applyLanguage();
+        this.renderNav();
+        this.renderAll();
+      },
+
+      bindDelegatedEvents() {
+        if (this._delegatedBound) return;
+        this._delegatedBound = true;
+
+        document.getElementById('recentOpsContainer').addEventListener('click', (e) => {
+          const item = e.target.closest('.op-item[data-op-id]');
+          if (item) this.openOperationDetails(item.dataset.opId);
+        });
+
+        document.getElementById('opsListContainer').addEventListener('click', (e) => {
+          const item = e.target.closest('.op-item[data-op-id]');
+          if (item) this.openOperationDetails(item.dataset.opId);
+        });
+
+        document.getElementById('archiveGrid').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-action="open-vehicle"][data-vehicle-id]');
+          if (btn) this.openVehicleDetails(btn.dataset.vehicleId);
+        });
+
+        document.getElementById('identityDecisionsList').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-action="revert-decision"][data-op-id]');
+          if (btn) this.openRevertDecisionModal(btn.dataset.opId);
+        });
+
+        document.getElementById('matchingWorkspace').addEventListener('click', (e) => {
+          const thumb = e.target.closest('.gallery-strip img[data-compare-src]');
+          if (thumb) {
+            this.selectedCompareImg = thumb.dataset.compareSrc;
+            this.renderMatchingView();
+            return;
+          }
+          const btn = e.target.closest('button[data-decision]');
+          if (btn) {
+            this.submitIdentityDecision(btn.dataset.opId, btn.dataset.vehId, btn.dataset.decision);
+          }
+        });
+      },
+
+      t(key) { return (I18N[this.lang] && I18N[this.lang][key]) || key; },
+
+      async reloadData() {
+        this.vehicles = await DB.getAll('vehicles');
+        this.operations = await DB.getAll('operations');
+        this.auditLogs = await DB.getAll('audit_logs');
+        this.operations.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+        this.auditLogs.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+      },
+
+      createAuditEntry(action, recordId, prevValue, newValue, operator, reason = '') {
+        return {
+          id: `AUD-${Date.now()}-${Math.random().toString(36).substring(2, 7).toUpperCase()}`,
+          timestamp: new Date().toISOString(),
+          action,
+          recordId,
+          prevValue: prevValue ?? null,
+          newValue: newValue ?? null,
+          operator: String(operator || 'system').trim(),
+          reason: String(reason || '').trim()
+        };
+      },
+
+      async toggleLanguage() {
+        this.lang = this.lang === 'ar' ? 'en' : 'ar';
+        try {
+          await DB.writeAtomic([{ store: 'settings', type: 'put', value: { key: 'lang', value: this.lang } }]);
+        } catch (e) {}
+        this.applyLanguage();
+        this.renderNav();
+        this.renderAll();
+      },
+
+      applyLanguage() {
+        document.documentElement.lang = this.lang;
+        document.documentElement.dir = this.lang === 'ar' ? 'rtl' : 'ltr';
+        document.getElementById('langToggleLabel').textContent = this.lang === 'ar' ? 'EN' : 'AR';
+        document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = this.t(el.getAttribute('data-i18n')); });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = this.t(el.getAttribute('data-i18n-placeholder')); });
+        this.updateTopbarTitle();
+      },
+
+      renderNav() {
+        const html = NAV_ITEMS.map(item => `
+          <button class="nav-btn ${this.currentView === item.id ? 'active' : ''}" onclick="app.navigate('${item.id}')">
+            ${item.icon}<span>${this.t(item.labelKey)}</span>
+          </button>`).join('');
+        document.getElementById('sidebarNav').innerHTML = html;
+        document.getElementById('bottomNav').innerHTML = NAV_ITEMS.map(item => `
+          <button class="bnav-btn ${this.currentView === item.id ? 'active' : ''}" onclick="app.navigate('${item.id}')">
+            ${item.icon}<span>${this.t(item.labelKey)}</span>
+          </button>`).join('');
+      },
+
+      updateTopbarTitle() {
+        const item = NAV_ITEMS.find(n => n.id === this.currentView);
+        document.getElementById('topbarTitle').textContent = item ? this.t(item.labelKey) : 'VEHISAFE';
+      },
+
+      navigate(viewId) {
+        this.currentView = viewId;
+        document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+        const el = document.getElementById(`view-${viewId}`);
+        if (el) el.classList.add('active');
+        this.renderNav();
+        this.updateTopbarTitle();
+        if (viewId === 'dashboard') this.renderDashboard();
+        if (viewId === 'archive') this.renderArchive();
+        if (viewId === 'operations') this.renderOperations();
+        if (viewId === 'matching') { this.populateMatchingSelectors(); this.renderIdentityDecisions(); }
+        if (viewId === 'reports') { this.renderReports(); this.renderAuditLogs(); }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+
+      renderAll() {
+        this.renderDashboard();
+        this.renderArchive();
+        this.renderOperations();
+        this.populateMatchingSelectors();
+        this.renderIdentityDecisions();
+        this.renderReports();
+        this.renderAuditLogs();
+      },
+
+      toast(type, message) {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 3600);
+      },
+
+      escapeHtml(str) {
+        return String(str ?? '').replace(/[&<>"'`]/g, m => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;'
+        }[m]));
+      },
+
+      isValidImageDataUrl(val) {
+        if (typeof val !== 'string') return false;
+        if (val.length > MAX_DATA_URL_LENGTH) return false;
+        return /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(val);
+      },
+
+      normalizePlate(p) { return String(p || '').trim().toLowerCase().replace(/\s+/g, ' '); },
+      generateOpId() {
+        const d = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        return `OP-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+      },
+      generateVehicleId() { return `VEH-${Math.random().toString(36).substring(2, 8).toUpperCase()}`; },
+
+      formatDate(iso) {
+        if (!iso) return '—';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '—';
+        return d.toLocaleString(this.lang === 'ar' ? 'ar-IQ' : 'en-GB', {
+          year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+      },
+
+      isSameDay(a, b) {
+        return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+      },
+
+      validateQuantity(val) {
+        const num = Number(val);
+        return Number.isFinite(num) && num >= 0 && num <= 100000 ? num : null;
+      },
+
+      compressImage(file, maxSize = 1024, quality = 0.72) {
+        return new Promise((resolve, reject) => {
+          if (!ALLOWED_IMAGE_MIMES.includes(file.type) || file.size > MAX_RAW_IMAGE_BYTES) {
+            return reject(new Error('INVALID_IMAGE'));
+          }
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+              let w = img.width, h = img.height;
+              if (w > h && w > maxSize) { h = Math.round((h * maxSize) / w); w = maxSize; }
+              else if (h >= w && h > maxSize) { w = Math.round((w * maxSize) / h); h = maxSize; }
+              const canvas = document.createElement('canvas');
+              canvas.width = w; canvas.height = h;
+              canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+              const out = canvas.toDataURL('image/jpeg', quality);
+              if (!this.isValidImageDataUrl(out)) return reject(new Error('INVALID_IMAGE'));
+              resolve(out);
+            };
+            img.onerror = () => reject(new Error('INVALID_IMAGE'));
+            img.src = e.target.result;
+          };
+          reader.onerror = () => reject(new Error('INVALID_IMAGE'));
+          reader.readAsDataURL(file);
+        });
+      },
+
+      async handleImageSelected(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        try {
+          const dataUrl = await this.compressImage(file);
+          this.entryPhotoDataUrl = dataUrl;
+          document.getElementById('entryPhotoPreview').src = dataUrl;
+          document.getElementById('entryPhotoPreviewWrap').style.display = 'block';
+        } catch (err) {
+          this.toast('error', this.t('invalidImage'));
+          event.target.value = '';
+        }
+      },
+
+      clearEntryPhoto() {
+        this.entryPhotoDataUrl = null;
+        document.getElementById('cameraInput').value = '';
+        document.getElementById('galleryInput').value = '';
+        document.getElementById('entryPhotoPreview').src = '';
+        document.getElementById('entryPhotoPreviewWrap').style.display = 'none';
+      },
+
+      resetEntryForm() { document.getElementById('entryForm').reset(); this.clearEntryPhoto(); },
+
+      findVehicleByPlate(plate, excludeVehicleId = null) {
+        const norm = this.normalizePlate(plate);
+        return this.vehicles.find(v => v.id !== excludeVehicleId && (v.plates || []).some(p => this.normalizePlate(p) === norm));
+      },
+
+      async handleEntrySubmit(e) {
+        e.preventDefault();
+        const plate = document.getElementById('entryPlate').value.trim();
+        const qty = this.validateQuantity(document.getElementById('entryQuantity').value);
+        const category = document.getElementById('entryCategory').value;
+        const txType = document.getElementById('entryTxType').value;
+        const shift = document.getElementById('entryShift').value.trim() || '—';
+        const operator = document.getElementById('entryOperator').value.trim();
+        const notes = document.getElementById('entryNotes').value.trim();
+        const image = this.entryPhotoDataUrl && this.isValidImageDataUrl(this.entryPhotoDataUrl) ? this.entryPhotoDataUrl : null;
+
+        if (!plate || !operator) return;
+        if (qty === null) { this.toast('error', this.t('invalidQty')); return; }
+
+        const payload = { plate, quantity: qty, category, txType, shift, operator, notes, image };
+        const existing = this.findVehicleByPlate(plate);
+        if (existing) {
+          this.openPlateMatchModal(existing, payload);
+        } else {
+          await this.commitOperation(payload, { mode: 'new' });
+        }
+      },
+
+      openPlateMatchModal(vehicle, payload) {
+        const body = `
+          <p style="margin-bottom:12px;color:var(--text-muted);font-size:0.9rem;">
+            <strong>${this.escapeHtml(vehicle.id)}</strong> — ${this.escapeHtml((vehicle.plates || []).join(' , '))}
+          </p>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <button class="btn btn-amber btn-block" id="mLinkReview">${this.t('linkExisting')} (${this.escapeHtml(vehicle.id)})</button>
+            <button class="btn btn-ghost btn-block" id="mCreateNew">${this.t('createNewVehicle')}</button>
+          </div>
+        `;
+        this.openModal(this.t('plateMatchTitle'), body, `<button class="btn btn-ghost btn-sm" onclick="app.closeModal()">${this.t('cancel')}</button>`);
+        document.getElementById('mLinkReview').onclick = async () => {
+          this.closeModal();
+          await this.commitOperation(payload, { mode: 'link', vehicleId: vehicle.id, status: 'needs_review' });
+        };
+        document.getElementById('mCreateNew').onclick = async () => {
+          this.closeModal();
+          await this.commitOperation(payload, { mode: 'new' });
+        };
+      },
+
+      async commitOperation(payload, decision) {
+        try {
+          const nowIso = new Date().toISOString();
+          const txOps = [];
+          let vehicle;
+
+          if (decision.mode === 'link' && decision.vehicleId) {
+            const existing = this.vehicles.find(v => v.id === decision.vehicleId);
+            if (existing) {
+              const prevVeh = JSON.parse(JSON.stringify(existing));
+              vehicle = {
+                ...existing,
+                plates: existing.plates.some(p => this.normalizePlate(p) === this.normalizePlate(payload.plate))
+                  ? existing.plates : [...existing.plates, payload.plate],
+                plateHistory: Array.isArray(existing.plateHistory) ? existing.plateHistory : [],
+                mainImage: payload.image || existing.mainImage || null,
+                category: payload.category,
+                reviewStatus: 'needs_review',
+                updatedAt: nowIso
+              };
+              txOps.push({ store: 'vehicles', type: 'put', value: vehicle });
+              txOps.push({
+                store: 'audit_logs', type: 'put',
+                value: this.createAuditEntry('PLATE_LINK_PENDING_REVIEW', vehicle.id, prevVeh, vehicle, payload.operator, 'Matched existing plate; flagged for manual identity review')
+              });
+            }
+          }
+
+          if (!vehicle) {
+            vehicle = {
+              id: this.generateVehicleId(),
+              plates: [payload.plate],
+              plateHistory: [],
+              category: payload.category,
+              mainImage: payload.image || null,
+              reviewStatus: 'verified',
+              createdAt: nowIso,
+              updatedAt: nowIso
+            };
+            txOps.push({ store: 'vehicles', type: 'put', value: vehicle });
+            txOps.push({
+              store: 'audit_logs', type: 'put',
+              value: this.createAuditEntry('VEHICLE_CREATE', vehicle.id, null, vehicle, payload.operator, 'Initial vehicle registration')
+            });
+          }
+
+          const operation = {
+            id: this.generateOpId(),
+            vehicleId: vehicle.id,
+            plateSnapshot: payload.plate,
+            plate: payload.plate,
+            quantity: payload.quantity,
+            category: payload.category,
+            txType: payload.txType,
+            shift: payload.shift,
+            operator: payload.operator,
+            notes: payload.notes,
+            image: payload.image,
+            status: decision.status || 'completed',
+            timestamp: nowIso
+          };
+
+          txOps.push({ store: 'operations', type: 'put', value: operation });
+          txOps.push({
+            store: 'audit_logs', type: 'put',
+            value: this.createAuditEntry('OPERATION_CREATE', operation.id, null, { id: operation.id, vehicleId: operation.vehicleId, plate: operation.plate, quantity: operation.quantity, status: operation.status }, payload.operator, 'New vehicle entry')
+          });
+
+          await DB.writeAtomic(txOps);
+          await this.reloadData();
+          this.resetEntryForm();
+          this.toast('success', `${this.t('savedSuccess')} (${operation.id})`);
+          this.navigate('dashboard');
+        } catch (err) {
+          console.error(err);
+          this.toast('error', this.t('errorStorage'));
+        }
+      },
+
+      buildVehicleStatsMap() {
+        const map = new Map();
+        for (const v of this.vehicles) {
+          map.set(v.id, { count: 0, completedQty: 0, lastTimestamp: null, photos: [] });
+        }
+        for (const o of this.operations) {
+          const entry = map.get(o.vehicleId);
+          if (!entry) continue;
+          entry.count += 1;
+          if (o.status === 'completed') entry.completedQty += Number(o.quantity) || 0;
+          if (!entry.lastTimestamp || new Date(o.timestamp) > new Date(entry.lastTimestamp)) entry.lastTimestamp = o.timestamp;
+          if (o.image && this.isValidImageDataUrl(o.image)) entry.photos.push({ img: o.image, date: o.timestamp, opId: o.id });
+        }
+        return map;
+      },
+
+      renderDashboard() {
+        const now = new Date();
+        const todayOps = this.operations.filter(o => o.status !== 'cancelled' && this.isSameDay(new Date(o.timestamp), now)).length;
+        const completedOps = this.operations.filter(o => o.status === 'completed').length;
+        const completedQty = this.operations.filter(o => o.status === 'completed').reduce((s, o) => s + (Number(o.quantity) || 0), 0);
+        const reviewCount = this.vehicles.filter(v => v.reviewStatus === 'needs_review').length;
+
+        const kpis = [
+          { label: this.t('kpiVehicles'), val: this.vehicles.length, accent: '#0ea5e9' },
+          { label: this.t('kpiOps'), val: this.operations.length, accent: '#38bdf8' },
+          { label: this.t('kpiToday'), val: todayOps, accent: '#10b981' },
+          { label: this.t('kpiCompleted'), val: completedOps, accent: '#34d399' },
+          { label: this.t('kpiTotalQty'), val: completedQty.toFixed(1), accent: '#6366f1' },
+          { label: this.t('kpiReview'), val: reviewCount, accent: '#f59e0b' }
+        ];
+        document.getElementById('kpiGrid').innerHTML = kpis.map(k => `<div class="kpi-card" style="--accent:${k.accent}"><div class="kpi-label">${k.label}</div><div class="kpi-value">${k.val}</div></div>`).join('');
+
+        const recent = this.operations.slice(0, 5);
+        const el = document.getElementById('recentOpsContainer');
+        el.innerHTML = recent.length ? `<div class="ops-list">${recent.map(op => this.opCardHtml(op)).join('')}</div>` : `<div class="empty-state">${this.t('emptyOps')}</div>`;
+      },
+
+      opCardHtml(op) {
+        const badge = op.status === 'cancelled'
+          ? `<span class="badge badge-rose">${this.t('statusCancelled')}</span>`
+          : op.status === 'needs_review'
+            ? `<span class="badge badge-amber">${this.t('statusNeedsReview')}</span>`
+            : `<span class="badge badge-emerald">${this.t('statusCompleted')}</span>`;
+        const thumb = op.image && this.isValidImageDataUrl(op.image)
+          ? `<img class="op-thumb" src="${this.escapeHtml(op.image)}" alt="" />`
+          : `<div class="op-thumb" style="display:flex;align-items:center;justify-content:center;color:var(--text-soft);font-size:0.65rem;">${this.t('noImage')}</div>`;
+        const snap = op.plateSnapshot || op.plate;
+        return `
+          <div class="op-item ${op.status === 'cancelled' ? 'cancelled' : ''}" data-op-id="${this.escapeHtml(op.id)}">
+            ${thumb}
+            <div class="op-info">
+              <div class="op-top"><span class="op-plate">${this.escapeHtml(snap)}</span>${badge}</div>
+              <div class="op-sub">
+                <span>${this.escapeHtml(op.id)}</span><span>•</span><span>${Number(op.quantity || 0).toFixed(1)} L</span>
+                <span>•</span><span>${this.escapeHtml(op.operator)}</span><span>•</span><span>${this.formatDate(op.timestamp)}</span>
+              </div>
+            </div>
+          </div>`;
+      },
+
+      renderArchive() {
+        const q = this.normalizePlate(document.getElementById('archiveSearch').value);
+        const statusFilter = document.getElementById('archiveStatusFilter').value;
+        const statsMap = this.buildVehicleStatsMap();
+
+        const filtered = this.vehicles.filter(v => {
+          if (statusFilter !== 'all' && v.reviewStatus !== statusFilter) return false;
+          if (!q) return true;
+          return this.normalizePlate(v.id).includes(q) || (v.plates || []).some(p => this.normalizePlate(p).includes(q));
+        });
+
+        document.getElementById('archiveCountBadge').textContent = filtered.length;
+        const grid = document.getElementById('archiveGrid');
+        if (!filtered.length) { grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">${this.t('emptyVehicles')}</div>`; return; }
+
+        grid.innerHTML = filtered.map(v => {
+          const st = statsMap.get(v.id) || { count: 0, completedQty: 0, lastTimestamp: null };
+          const statusBadge = v.reviewStatus === 'needs_review'
+            ? `<span class="badge badge-amber">${this.t('statusNeedsReview')}</span>`
+            : `<span class="badge badge-emerald">${this.t('statusVerified')}</span>`;
+          const thumb = v.mainImage && this.isValidImageDataUrl(v.mainImage)
+            ? `<img class="vehicle-thumb" src="${this.escapeHtml(v.mainImage)}" alt="" />`
+            : `<div class="vehicle-thumb-placeholder">${this.t('noImage')}</div>`;
+          return `
+            <div class="vehicle-card">
+              ${thumb}
+              <div class="vehicle-body">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <strong style="color:#38bdf8">${this.escapeHtml(v.id)}</strong>${statusBadge}
+                </div>
+                <div class="chips-wrap">${(v.plates || []).map(p => `<span class="badge badge-slate">${this.escapeHtml(p)}</span>`).join('')}</div>
+                <div class="vehicle-meta-row"><span>${this.t('visits')}</span><strong>${st.count}</strong></div>
+                <div class="vehicle-meta-row"><span>${this.t('kpiTotalQty')}</span><strong>${st.completedQty.toFixed(1)} L</strong></div>
+                <div class="vehicle-meta-row"><span>${this.t('lastEntry')}</span><span>${st.lastTimestamp ? this.formatDate(st.lastTimestamp) : '—'}</span></div>
+                <button class="btn btn-ghost btn-sm btn-block" style="margin-top:auto" data-action="open-vehicle" data-vehicle-id="${this.escapeHtml(v.id)}">${this.t('details')}</button>
+              </div>
+            </div>`;
+        }).join('');
+      },
+
+      openVehicleDetails(vehicleId) {
+        const v = this.vehicles.find(x => x.id === vehicleId);
+        if (!v) return;
+        const vOps = this.operations.filter(o => o.vehicleId === v.id);
+        const photos = vOps.filter(o => o.image && this.isValidImageDataUrl(o.image));
+        const history = Array.isArray(v.plateHistory) ? v.plateHistory : [];
+
+        const body = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+            <strong style="color:#38bdf8;font-size:1.1rem;">${this.escapeHtml(v.id)}</strong>
+            <select id="vehStatusEdit" class="form-control" style="width:auto;padding:6px 10px;">
+              <option value="verified" ${v.reviewStatus === 'verified' ? 'selected' : ''}>${this.t('statusVerified')}</option>
+              <option value="needs_review" ${v.reviewStatus === 'needs_review' ? 'selected' : ''}>${this.t('statusNeedsReview')}</option>
+            </select>
+          </div>
+          <div class="form-grid" style="margin-bottom:14px;">
+            <div class="form-group full">
+              <label class="form-label">${this.t('plateNumber')} (Primary / Active)</label>
+              <input type="text" id="vehPrimaryPlateEdit" class="form-control" value="${this.escapeHtml((v.plates && v.plates[0]) || '')}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">${this.t('operatorName')} <span class="req">*</span></label>
+              <input type="text" id="vehEditOperator" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">${this.t('editReasonLabel')}</label>
+              <input type="text" id="vehEditReason" class="form-control" required />
+            </div>
+          </div>
+          <div style="margin-bottom:14px;">
+            <div class="form-label" style="margin-bottom:6px;">${this.t('plateHistoryTitle')} (${history.length})</div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Old</th><th>New</th><th>${this.t('operatorName')}</th><th>Reason</th><th>Date</th></tr></thead>
+                <tbody>
+                  ${history.map(h => `<tr><td>${this.escapeHtml(h.oldPlate)}</td><td>${this.escapeHtml(h.newPlate)}</td><td>${this.escapeHtml(h.operator)}</td><td>${this.escapeHtml(h.reason)}</td><td>${this.formatDate(h.changedAt)}</td></tr>`).join('') || '<tr><td colspan="5">—</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          ${photos.length ? `<div style="margin-bottom:14px;"><div class="form-label" style="margin-bottom:6px;">${this.t('vehicleImage')} (${photos.length})</div><div class="gallery-strip">${photos.map(p => `<img src="${this.escapeHtml(p.img)}" title="${this.escapeHtml(p.opId)}" />`).join('')}</div></div>` : ''}
+          <div class="form-label" style="margin-bottom:6px;">${this.t('opsLogTitle')} (${vOps.length})</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Plate</th><th>Status</th><th>${this.t('quantity')}</th><th>Date</th></tr></thead>
+              <tbody>
+                ${vOps.map(o => `<tr><td>${this.escapeHtml(o.id)}</td><td>${this.escapeHtml(o.plate)}</td><td>${this.escapeHtml(o.status)}</td><td>${Number(o.quantity || 0).toFixed(1)}</td><td>${this.formatDate(o.timestamp)}</td></tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+        this.openModal(`${this.t('details')} — ${v.id}`, body, `
+          <button class="btn btn-emerald btn-sm" id="btnSaveVeh">${this.t('save')}</button>
+          <button class="btn btn-ghost btn-sm" onclick="app.closeModal()">${this.t('close')}</button>
+        `);
+
+        document.getElementById('btnSaveVeh').onclick = async () => {
+          const newPrimary = document.getElementById('vehPrimaryPlateEdit').value.trim();
+          const operator = document.getElementById('vehEditOperator').value.trim();
+          const reason = document.getElementById('vehEditReason').value.trim();
+          const newStatus = document.getElementById('vehStatusEdit').value;
+          if (!newPrimary || !operator || !reason) { this.toast('error', this.t('reasonRequired')); return; }
+
+          const conflict = this.findVehicleByPlate(newPrimary, v.id);
+          if (conflict) { this.toast('error', this.t('plateConflict')); return; }
+
+          const prevVeh = JSON.parse(JSON.stringify(v));
+          const oldPrimary = (v.plates && v.plates[0]) || '';
+          const updatedPlates = [newPrimary, ...(v.plates || []).filter(p => this.normalizePlate(p) !== this.normalizePlate(newPrimary))];
+          const plateHistory = Array.isArray(v.plateHistory) ? [...v.plateHistory] : [];
+
+          if (oldPrimary && this.normalizePlate(oldPrimary) !== this.normalizePlate(newPrimary)) {
+            plateHistory.push({ oldPlate: oldPrimary, newPlate: newPrimary, changedAt: new Date().toISOString(), operator, reason });
+          }
+
+          const updatedVeh = { ...v, plates: updatedPlates, plateHistory, reviewStatus: newStatus, updatedAt: new Date().toISOString() };
+          const txOps = [
+            { store: 'vehicles', type: 'put', value: updatedVeh },
+            { store: 'audit_logs', type: 'put', value: this.createAuditEntry('VEHICLE_UPDATE', v.id, prevVeh, updatedVeh, operator, reason) }
+          ];
+
+          // Preserve immutable plateSnapshot on historical operations; record active current plate separately if needed
+          if (oldPrimary && this.normalizePlate(oldPrimary) !== this.normalizePlate(newPrimary)) {
+            for (const op of vOps) {
+              if (op.status !== 'cancelled' && this.normalizePlate(op.plate) === this.normalizePlate(oldPrimary)) {
+                const prevOp = { id: op.id, plate: op.plate, plateSnapshot: op.plateSnapshot || op.plate };
+                const nextOp = { ...op, plateSnapshot: op.plateSnapshot || op.plate, plate: newPrimary };
+                txOps.push({ store: 'operations', type: 'put', value: nextOp });
+                txOps.push({ store: 'audit_logs', type: 'put', value: this.createAuditEntry('OPERATION_CURRENT_PLATE_SYNC', op.id, prevOp, { id: op.id, plateSnapshot: nextOp.plateSnapshot, plate: newPrimary }, operator, reason) });
+              }
+            }
+          }
+
+          try {
+            await DB.writeAtomic(txOps);
+            await this.reloadData();
+            this.renderAll();
+            this.closeModal();
+            this.toast('success', this.t('savedSuccess'));
+          } catch (err) {
+            this.toast('error', this.t('errorStorage'));
+          }
+        };
+      },
+
+      clearOpsFilters() {
+        ['opsFilterSearch', 'opsFilterDate', 'opsFilterOperator', 'opsFilterShift'].forEach(id => { document.getElementById(id).value = ''; });
+        document.getElementById('opsFilterTxType').value = 'all';
+        document.getElementById('opsFilterStatus').value = 'all';
+        this.renderOperations();
+      },
+
+      renderOperations() {
+        const search = this.normalizePlate(document.getElementById('opsFilterSearch').value);
+        const dateVal = document.getElementById('opsFilterDate').value;
+        const opName = this.normalizePlate(document.getElementById('opsFilterOperator').value);
+        const txType = document.getElementById('opsFilterTxType').value;
+        const statusVal = document.getElementById('opsFilterStatus').value;
+        const shift = this.normalizePlate(document.getElementById('opsFilterShift').value);
+
+        const filtered = this.operations.filter(o => {
+          if (search && !this.normalizePlate(o.plate).includes(search) && !this.normalizePlate(o.vehicleId).includes(search) && !this.normalizePlate(o.id).includes(search)) return false;
+          if (dateVal && !o.timestamp.startsWith(dateVal)) return false;
+          if (opName && !this.normalizePlate(o.operator).includes(opName)) return false;
+          if (txType !== 'all' && o.txType !== txType) return false;
+          if (statusVal !== 'all' && o.status !== statusVal) return false;
+          if (shift && !this.normalizePlate(o.shift).includes(shift)) return false;
+          return true;
+        });
+
+        document.getElementById('opsCountBadge').textContent = filtered.length;
+        const container = document.getElementById('opsListContainer');
+        container.innerHTML = filtered.length ? filtered.map(op => this.opCardHtml(op)).join('') : `<div class="empty-state">${this.t('emptyOps')}</div>`;
+      },
+
+      openOperationDetails(opId) {
+        const op = this.operations.find(o => o.id === opId);
+        if (!op) return;
+        const isCancelled = op.status === 'cancelled';
+        const veh = this.vehicles.find(v => v.id === op.vehicleId);
+        const currentVehPlate = (veh && veh.plates && veh.plates[0]) || op.plate;
+        const snapshotPlate = op.plateSnapshot || op.plate;
+
+        const body = `
+          ${op.image && this.isValidImageDataUrl(op.image) ? `<img src="${this.escapeHtml(op.image)}" style="width:100%;max-height:220px;object-fit:contain;background:#020617;border-radius:10px;margin-bottom:12px;" />` : ''}
+          ${isCancelled ? `<div class="disclaimer-banner"><strong>${this.t('statusCancelled')}:</strong> ${this.escapeHtml(op.cancelReason || '')} (${this.escapeHtml(op.cancelledBy || '')})</div>` : ''}
+          <div class="form-grid" style="margin-bottom:10px;">
+            <div class="form-group"><label class="form-label">${this.lang === 'ar' ? 'اللوحة التاريخية (Snapshot)' : 'Historical Snapshot Plate'}</label><input type="text" class="form-control" value="${this.escapeHtml(snapshotPlate)}" disabled /></div>
+            <div class="form-group"><label class="form-label">${this.lang === 'ar' ? 'اللوحة الحالية للمركبة' : 'Current Vehicle Plate'}</label><input type="text" class="form-control" value="${this.escapeHtml(currentVehPlate)}" disabled /></div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group"><label class="form-label">${this.t('plateNumber')} (Operation)</label><input type="text" id="editOpPlate" class="form-control" value="${this.escapeHtml(op.plate)}" ${isCancelled ? 'disabled' : ''} /></div>
+            <div class="form-group"><label class="form-label">${this.t('quantity')}</label><input type="number" step="0.01" min="0" id="editOpQty" class="form-control" value="${this.escapeHtml(op.quantity)}" ${isCancelled ? 'disabled' : ''} /></div>
+            <div class="form-group"><label class="form-label">${this.t('operatorName')} <span class="req">*</span></label><input type="text" id="editOpOperator" class="form-control" value="${this.escapeHtml(op.operator)}" /></div>
+            <div class="form-group"><label class="form-label">${this.t('editReasonLabel')}</label><input type="text" id="editOpReason" class="form-control" /></div>
+            <div class="form-group full"><label class="form-label">${this.t('notes')}</label><textarea id="editOpNotes" class="form-control" ${isCancelled ? 'disabled' : ''}>${this.escapeHtml(op.notes)}</textarea></div>
+          </div>
+        `;
+        this.openModal(`${op.id} (${op.vehicleId})`, body, `
+          ${!isCancelled ? `<button class="btn btn-rose btn-sm" id="btnCancelOpModal">${this.t('cancelOp')}</button>` : ''}
+          ${!isCancelled ? `<button class="btn btn-emerald btn-sm" id="btnSaveOpModal">${this.t('save')}</button>` : ''}
+          <button class="btn btn-ghost btn-sm" onclick="app.closeModal()">${this.t('close')}</button>
+        `);
+
+        if (!isCancelled) {
+          document.getElementById('btnSaveOpModal').onclick = async () => {
+            const newPlate = document.getElementById('editOpPlate').value.trim();
+            const newQty = this.validateQuantity(document.getElementById('editOpQty').value);
+            const actor = document.getElementById('editOpOperator').value.trim();
+            const reason = document.getElementById('editOpReason').value.trim();
+            if (!newPlate || !actor || !reason) { this.toast('error', this.t('reasonRequired')); return; }
+            if (newQty === null) { this.toast('error', this.t('invalidQty')); return; }
+
+            const conflict = this.findVehicleByPlate(newPlate, op.vehicleId);
+            if (conflict) { this.toast('error', this.t('plateConflict')); return; }
+
+            const prevOp = { ...op };
+            const nextOp = { ...op, plateSnapshot: op.plateSnapshot || op.plate, plate: newPlate, quantity: newQty, notes: document.getElementById('editOpNotes').value.trim() };
+            const txOps = [
+              { store: 'operations', type: 'put', value: nextOp },
+              { store: 'audit_logs', type: 'put', value: this.createAuditEntry('OPERATION_UPDATE', op.id, { plateSnapshot: prevOp.plateSnapshot || prevOp.plate, plate: prevOp.plate, quantity: prevOp.quantity, notes: prevOp.notes }, { plateSnapshot: nextOp.plateSnapshot, plate: nextOp.plate, quantity: nextOp.quantity, notes: nextOp.notes }, actor, reason) }
+            ];
+
+            const veh = this.vehicles.find(v => v.id === op.vehicleId);
+            if (veh && !veh.plates.some(p => this.normalizePlate(p) === this.normalizePlate(newPlate))) {
+              const prevVeh = JSON.parse(JSON.stringify(veh));
+              const nextVeh = {
+                ...veh,
+                plates: [...veh.plates, newPlate],
+                plateHistory: [...(veh.plateHistory || []), { oldPlate: prevOp.plate, newPlate, changedAt: new Date().toISOString(), operator: actor, reason }],
+                updatedAt: new Date().toISOString()
+              };
+              txOps.push({ store: 'vehicles', type: 'put', value: nextVeh });
+              txOps.push({ store: 'audit_logs', type: 'put', value: this.createAuditEntry('VEHICLE_PLATE_SYNC', veh.id, prevVeh, nextVeh, actor, reason) });
+            }
+
+            try {
+              await DB.writeAtomic(txOps);
+              await this.reloadData();
+              this.renderAll();
+              this.closeModal();
+              this.toast('success', this.t('savedSuccess'));
+            } catch (err) {
+              this.toast('error', this.t('errorStorage'));
+            }
+          };
+
+          document.getElementById('btnCancelOpModal').onclick = () => {
+            const actor = document.getElementById('editOpOperator').value.trim();
+            const reason = document.getElementById('editOpReason').value.trim();
+            if (!actor || !reason) { this.toast('error', this.t('reasonRequired')); return; }
+            this.performSoftCancelOperation(op, actor, reason);
+          };
+        }
+      },
+
+      async performSoftCancelOperation(op, actor, reason) {
+        const prevOp = { ...op };
+        const nextOp = { ...op, status: 'cancelled', cancelledAt: new Date().toISOString(), cancelledBy: actor, cancelReason: reason };
+        try {
+          await DB.writeAtomic([
+            { store: 'operations', type: 'put', value: nextOp },
+            { store: 'audit_logs', type: 'put', value: this.createAuditEntry('OPERATION_CANCEL', op.id, { status: prevOp.status }, { status: 'cancelled' }, actor, reason) }
+          ]);
+          await this.reloadData();
+          this.renderAll();
+          this.closeModal();
+          this.toast('warning', this.t('cancelledSuccess'));
+        } catch (err) {
+          this.toast('error', this.t('errorStorage'));
+        }
+      },
+
+      populateMatchingSelectors() {
+        const opSel = document.getElementById('matchOpSelect');
+        const vehSel = document.getElementById('matchVehicleSelect');
+        if (!opSel || !vehSel) return;
+        opSel.innerHTML = this.operations.map(o => `<option value="${this.escapeHtml(o.id)}">${this.escapeHtml(o.plate)} — ${this.escapeHtml(o.id)}</option>`).join('');
+        vehSel.innerHTML = this.vehicles.map(v => `<option value="${this.escapeHtml(v.id)}">${this.escapeHtml(v.id)} — ${this.escapeHtml((v.plates || []).join(', '))}</option>`).join('');
+        this.renderMatchingView();
+      },
+
+      renderMatchingView() {
+        const ws = document.getElementById('matchingWorkspace');
+        const op = this.operations.find(o => o.id === document.getElementById('matchOpSelect').value);
+        const veh = this.vehicles.find(v => v.id === document.getElementById('matchVehicleSelect').value);
+        if (!op || !veh) { ws.innerHTML = `<div class="card"><div class="empty-state">${this.t('emptyVehicles')}</div></div>`; return; }
+
+        const histPhotos = this.operations.filter(o => o.vehicleId === veh.id && o.image && this.isValidImageDataUrl(o.image) && o.id !== op.id).map(o => o.image);
+        const mainHistImg = (this.selectedCompareImg && histPhotos.includes(this.selectedCompareImg)) ? this.selectedCompareImg : (histPhotos[0] || (veh.mainImage && this.isValidImageDataUrl(veh.mainImage) ? veh.mainImage : null));
+
+        ws.innerHTML = `
+          <div class="compare-grid">
+            <div class="compare-pane">
+              <div class="card-title" style="margin-bottom:8px;">${this.t('currentEntryOp')}: ${this.escapeHtml(op.plate)}</div>
+              ${op.image && this.isValidImageDataUrl(op.image) ? `<img class="compare-img" src="${this.escapeHtml(op.image)}" />` : `<div class="compare-img" style="display:flex;align-items:center;justify-content:center;color:var(--text-soft)">${this.t('noImage')}</div>`}
+              <div style="font-size:0.82rem;color:var(--text-muted)">${this.escapeHtml(op.id)} • ${this.formatDate(op.timestamp)}</div>
+            </div>
+            <div class="compare-pane">
+              <div class="card-title" style="margin-bottom:8px;">${this.t('candidateVehicle')}: ${this.escapeHtml(veh.id)}</div>
+              ${mainHistImg ? `<img class="compare-img" src="${this.escapeHtml(mainHistImg)}" />` : `<div class="compare-img" style="display:flex;align-items:center;justify-content:center;color:var(--text-soft)">${this.t('noImage')}</div>`}
+              ${histPhotos.length > 1 ? `<div class="gallery-strip">${histPhotos.map(img => `<img src="${this.escapeHtml(img)}" class="${img === mainHistImg ? 'selected' : ''}" data-compare-src="${this.escapeHtml(img)}" />`).join('')}</div>` : ''}
+            </div>
+          </div>
+          <div class="card" style="margin-top:14px;">
+            <div class="form-grid" style="margin-bottom:12px;">
+              <div class="form-group"><label class="form-label">${this.t('decisionOperator')}</label><input type="text" id="matchOperator" class="form-control" required /></div>
+              <div class="form-group"><label class="form-label">${this.t('decisionReason')}</label><input type="text" id="matchReason" class="form-control" required /></div>
+            </div>
+            <div class="chips-wrap">
+              <button class="btn btn-emerald" data-decision="confirmed" data-op-id="${this.escapeHtml(op.id)}" data-veh-id="${this.escapeHtml(veh.id)}">${this.t('confirmSameVehicle')}</button>
+              <button class="btn btn-amber" data-decision="linked" data-op-id="${this.escapeHtml(op.id)}" data-veh-id="${this.escapeHtml(veh.id)}">${this.t('linkNewPlate')}</button>
+              <button class="btn btn-rose" data-decision="rejected" data-op-id="${this.escapeHtml(op.id)}" data-veh-id="${this.escapeHtml(veh.id)}">${this.t('rejectMatch')}</button>
+            </div>
+          </div>`;
+      },
+
+      async submitIdentityDecision(opId, vehId, decision) {
+        const op = this.operations.find(o => o.id === opId);
+        const veh = this.vehicles.find(v => v.id === vehId);
+        const operator = document.getElementById('matchOperator').value.trim();
+        const reason = document.getElementById('matchReason').value.trim();
+        if (!op || !veh) return;
+        if (op.vehicleId === veh.id && decision === 'confirmed') { this.toast('warning', this.t('selfMatchError')); return; }
+        if (!operator || !reason) { this.toast('error', this.t('reasonRequired')); return; }
+
+        const prevOpSnapshot = {
+          previousOperationVehicleId: op.vehicleId,
+          previousOperationStatus: op.status,
+          previousReviewDecision: op.identityDecision ? JSON.parse(JSON.stringify(op.identityDecision)) : null
+        };
+        const prevVehSnapshot = {
+          previousVehicleId: veh.id,
+          previousVehiclePlates: [...(veh.plates || [])],
+          previousVehiclePlateHistory: JSON.parse(JSON.stringify(veh.plateHistory || [])),
+          previousVehicleReviewStatus: veh.reviewStatus
+        };
+        const txOps = [];
+
+        if (decision === 'confirmed' || decision === 'linked') {
+          let linkedPlate = null;
+          if (decision === 'linked') {
+            const conflict = this.findVehicleByPlate(op.plate, veh.id);
+            if (conflict) { this.toast('error', this.t('plateConflict')); return; }
+            const alreadyPresent = veh.plates.some(p => this.normalizePlate(p) === this.normalizePlate(op.plate));
+            const nextPlates = alreadyPresent ? veh.plates : [...veh.plates, op.plate];
+            const nextHistory = alreadyPresent
+              ? [...(veh.plateHistory || [])]
+              : [...(veh.plateHistory || []), { oldPlate: veh.plates[0] || '', newPlate: op.plate, changedAt: new Date().toISOString(), operator, reason }];
+            if (!alreadyPresent) linkedPlate = op.plate;
+            const nextVeh = {
+              ...veh,
+              plates: nextPlates,
+              plateHistory: nextHistory,
+              reviewStatus: 'verified',
+              updatedAt: new Date().toISOString()
+            };
+            txOps.push({ store: 'vehicles', type: 'put', value: nextVeh });
+          } else {
+            txOps.push({ store: 'vehicles', type: 'put', value: { ...veh, reviewStatus: 'verified', updatedAt: new Date().toISOString() } });
+          }
+          const nextOp = {
+            ...op,
+            vehicleId: veh.id,
+            status: op.status === 'cancelled' ? 'cancelled' : 'completed',
+            identityDecision: {
+              decision,
+              targetVehicleId: veh.id,
+              linkedPlate,
+              snapshot: { ...prevOpSnapshot, ...prevVehSnapshot },
+              operator,
+              reason,
+              at: new Date().toISOString(),
+              reverted: false
+            }
+          };
+          txOps.push({ store: 'operations', type: 'put', value: nextOp });
+          txOps.push({ store: 'audit_logs', type: 'put', value: this.createAuditEntry(`IDENTITY_${decision.toUpperCase()}`, op.id, { ...prevOpSnapshot, ...prevVehSnapshot }, { vehicleId: veh.id, decision, linkedPlate }, operator, reason) });
+        } else {
+          const nextOp = {
+            ...op,
+            identityDecision: {
+              decision: 'rejected',
+              targetVehicleId: veh.id,
+              linkedPlate: null,
+              snapshot: { ...prevOpSnapshot, ...prevVehSnapshot },
+              operator,
+              reason,
+              at: new Date().toISOString(),
+              reverted: false
+            }
+          };
+          txOps.push({ store: 'operations', type: 'put', value: nextOp });
+          txOps.push({ store: 'audit_logs', type: 'put', value: this.createAuditEntry('IDENTITY_REJECTED', op.id, { ...prevOpSnapshot, ...prevVehSnapshot }, { rejectedAgainst: veh.id }, operator, reason) });
+        }
+
+        try {
+          await DB.writeAtomic(txOps);
+          await this.reloadData();
+          this.renderAll();
+          this.toast('success', this.t('savedSuccess'));
+        } catch (err) {
+          this.toast('error', this.t('errorStorage'));
+        }
+      },
+
+      renderIdentityDecisions() {
+        const list = this.operations.filter(o => o.identityDecision && !o.identityDecision.reverted);
+        const container = document.getElementById('identityDecisionsList');
+        if (!list.length) { container.innerHTML = `<div class="empty-state">${this.t('emptyOps')}</div>`; return; }
+        container.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Op</th><th>Decision</th><th>Vehicle</th><th>${this.t('operatorName')}</th><th>Reason</th><th>Action</th></tr></thead><tbody>${
+          list.map(o => `<tr>
+            <td>${this.escapeHtml(o.id)}</td>
+            <td>${this.escapeHtml(o.identityDecision.decision)}</td>
+            <td>${this.escapeHtml(o.identityDecision.targetVehicleId)}</td>
+            <td>${this.escapeHtml(o.identityDecision.operator)}</td>
+            <td>${this.escapeHtml(o.identityDecision.reason)}</td>
+            <td><button class="btn btn-ghost btn-sm" data-action="revert-decision" data-op-id="${this.escapeHtml(o.id)}">${this.t('revertDecision')}</button></td>
+          </tr>`).join('')
+        }</tbody></table></div>`;
+      },
+
+      openRevertDecisionModal(opId) {
+        const op = this.operations.find(o => o.id === opId);
+        if (!op || !op.identityDecision) return;
+        const body = `
+          <div class="disclaimer-banner" style="margin-bottom:10px;"><div data-i18n="noAuthNotice">${this.escapeHtml(this.t('noAuthNotice'))}</div></div>
+          <div class="form-grid">
+            <div class="form-group"><label class="form-label">${this.t('decisionOperator')}</label><input type="text" id="revOp" class="form-control" required /></div>
+            <div class="form-group"><label class="form-label">${this.t('decisionReason')}</label><input type="text" id="revReason" class="form-control" required /></div>
+          </div>`;
+        this.openModal(this.t('revertDecision'), body, `
+          <button class="btn btn-amber btn-sm" id="btnDoRevert">${this.t('revertDecision')}</button>
+          <button class="btn btn-ghost btn-sm" onclick="app.closeModal()">${this.t('cancel')}</button>
+        `);
+        document.getElementById('btnDoRevert').onclick = async () => {
+          const operator = document.getElementById('revOp').value.trim();
+          const reason = document.getElementById('revReason').value.trim();
+          if (!operator || !reason) { this.toast('error', this.t('reasonRequired')); return; }
+
+          const snap = op.identityDecision.snapshot || {};
+          const restoredVehicleId = snap.previousOperationVehicleId || op.vehicleId;
+          const restoredOpStatus = snap.previousOperationStatus || op.status;
+          const targetVehId = op.identityDecision.targetVehicleId;
+          const targetVeh = this.vehicles.find(v => v.id === targetVehId);
+
+          const prevState = {
+            operation: { id: op.id, vehicleId: op.vehicleId, status: op.status, decision: op.identityDecision },
+            vehicle: targetVeh ? { id: targetVeh.id, plates: targetVeh.plates, plateHistory: targetVeh.plateHistory, reviewStatus: targetVeh.reviewStatus } : null
+          };
+
+          const nextOp = {
+            ...op,
+            vehicleId: restoredVehicleId,
+            status: restoredOpStatus,
+            identityDecision: {
+              ...op.identityDecision,
+              reverted: true,
+              revertedBy: operator,
+              revertReason: reason,
+              revertedAt: new Date().toISOString()
+            }
+          };
+
+          const txOps = [{ store: 'operations', type: 'put', value: nextOp }];
+
+          if (targetVeh && Array.isArray(snap.previousVehiclePlates)) {
+            const nextVeh = {
+              ...targetVeh,
+              plates: [...snap.previousVehiclePlates],
+              plateHistory: Array.isArray(snap.previousVehiclePlateHistory) ? JSON.parse(JSON.stringify(snap.previousVehiclePlateHistory)) : (targetVeh.plateHistory || []),
+              reviewStatus: snap.previousVehicleReviewStatus || targetVeh.reviewStatus,
+              updatedAt: new Date().toISOString()
+            };
+            txOps.push({ store: 'vehicles', type: 'put', value: nextVeh });
+          }
+
+          const newState = {
+            operation: { id: nextOp.id, vehicleId: nextOp.vehicleId, status: nextOp.status, reverted: true },
+            vehicle: targetVeh && Array.isArray(snap.previousVehiclePlates) ? { id: targetVeh.id, plates: snap.previousVehiclePlates, reviewStatus: snap.previousVehicleReviewStatus } : null
+          };
+
+          txOps.push({ store: 'audit_logs', type: 'put', value: this.createAuditEntry('IDENTITY_REVERT', op.id, prevState, newState, operator, reason) });
+
+          await DB.writeAtomic(txOps);
+          await this.reloadData();
+          this.renderAll();
+          this.closeModal();
+          this.toast('success', this.t('savedSuccess'));
+        };
+      },
+
+      /* Reports: Sunday-to-Saturday weekly boundaries, future exclusion, cancelled exclusion */
+      setReportPeriod(period) {
+        this.reportPeriod = period;
+        document.querySelectorAll('.tab-btn[data-report]').forEach(b => b.classList.toggle('active', b.getAttribute('data-report') === period));
+        document.getElementById('customRangeBar').style.display = period === 'custom' ? 'grid' : 'none';
+        this.renderReports();
+      },
+
+      getReportBounds() {
+        const now = new Date();
+        const endOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+        if (this.reportPeriod === 'daily') {
+          return { start: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0), end: endOfToday };
+        }
+        if (this.reportPeriod === 'weekly') {
+          const dayOfWeek = now.getDay(); // 0 = Sunday
+          const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dayOfWeek, 0, 0, 0, 0);
+          const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6, 23, 59, 59, 999);
+          return { start, end: end > endOfToday ? endOfToday : end };
+        }
+        if (this.reportPeriod === 'monthly') {
+          return { start: new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0), end: endOfToday };
+        }
+        const fromVal = document.getElementById('reportDateFrom').value;
+        const toVal = document.getElementById('reportDateTo').value;
+        if (!fromVal || !toVal) return null;
+        const start = new Date(`${fromVal}T00:00:00`);
+        const end = new Date(`${toVal}T23:59:59.999`);
+        if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || start > end) return null;
+        return { start, end: end > endOfToday ? endOfToday : end };
+      },
+
+      getReportOps() {
+        const bounds = this.getReportBounds();
+        if (!bounds) return [];
+        const now = new Date();
+        return this.operations.filter(o => {
+          const d = new Date(o.timestamp);
+          if (Number.isNaN(d.getTime()) || d > now) return false;
+          return d >= bounds.start && d <= bounds.end;
+        });
+      },
+
+      renderReports() {
+        const bounds = this.getReportBounds();
+        const area = document.getElementById('reportSummaryArea');
+        if (!bounds) {
+          area.innerHTML = `<div class="empty-state">${this.lang === 'ar' ? 'يرجى تحديد نطاق تاريخ صحيح (البداية قبل النهاية).' : 'Please select a valid date range.'}</div>`;
+          return;
+        }
+        const ops = this.getReportOps();
+        const completed = ops.filter(o => o.status === 'completed');
+        const pending = ops.filter(o => o.status === 'pending');
+        const review = ops.filter(o => o.status === 'needs_review');
+        const cancelled = ops.filter(o => o.status === 'cancelled');
+        const completedQty = completed.reduce((s, o) => s + (Number(o.quantity) || 0), 0);
+
+        const byOp = {}, byShift = {};
+        completed.forEach(o => {
+          byOp[o.operator] = (byOp[o.operator] || 0) + 1;
+          byShift[o.shift] = (byShift[o.shift] || 0) + 1;
+        });
+
+        area.innerHTML = `
+          <div class="kpi-grid" style="grid-template-columns:repeat(2,1fr);margin-bottom:14px;">
+            <div class="kpi-card" style="--accent:#10b981"><div class="kpi-label">${this.t('statusCompleted')}</div><div class="kpi-value">${completed.length}</div></div>
+            <div class="kpi-card" style="--accent:#38bdf8"><div class="kpi-label">Pending</div><div class="kpi-value">${pending.length}</div></div>
+            <div class="kpi-card" style="--accent:#f59e0b"><div class="kpi-label">${this.t('statusNeedsReview')}</div><div class="kpi-value">${review.length}</div></div>
+            <div class="kpi-card" style="--accent:#f43f5e"><div class="kpi-label">${this.t('statusCancelled')}</div><div class="kpi-value">${cancelled.length}</div></div>
+            <div class="kpi-card" style="--accent:#6366f1;grid-column:1/-1"><div class="kpi-label">${this.t('kpiTotalQty')}</div><div class="kpi-value">${completedQty.toFixed(1)} L</div></div>
+          </div>
+          <div class="form-grid">
+            <div class="table-wrap"><table><thead><tr><th>${this.t('byOperator')}</th><th>${this.t('kpiOps')}</th></tr></thead><tbody>${Object.entries(byOp).map(([k, v]) => `<tr><td>${this.escapeHtml(k)}</td><td>${v}</td></tr>`).join('') || '<tr><td colspan="2">—</td></tr>'}</tbody></table></div>
+            <div class="table-wrap"><table><thead><tr><th>${this.t('byShift')}</th><th>${this.t('kpiOps')}</th></tr></thead><tbody>${Object.entries(byShift).map(([k, v]) => `<tr><td>${this.escapeHtml(k)}</td><td>${v}</td></tr>`).join('') || '<tr><td colspan="2">—</td></tr>'}</tbody></table></div>
+          </div>`;
+      },
+
+      sanitizeCsvCell(val) {
+        let s = String(val ?? '');
+        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        return `"${s.replace(/"/g, '""')}"`;
+      },
+
+      downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      },
+
+      exportCSV() {
+        const ops = this.getReportOps();
+        const vehMap = new Map(this.vehicles.map(v => [v.id, v]));
+        const headers = ['OperationID', 'VehicleID', 'SnapshotPlate', 'CurrentVehiclePlate', 'Quantity', 'Category', 'TxType', 'Shift', 'Operator', 'Status', 'Timestamp', 'Notes'];
+        const rows = ops.map(o => {
+          const v = vehMap.get(o.vehicleId);
+          const currentPlate = (v && v.plates && v.plates[0]) || o.plate;
+          const snapPlate = o.plateSnapshot || o.plate;
+          return [o.id, o.vehicleId, snapPlate, currentPlate, o.quantity, o.category, o.txType, o.shift, o.operator, o.status, o.timestamp, o.notes]
+            .map(val => this.sanitizeCsvCell(val)).join(',');
+        });
+        this.downloadFile(`VEHISAFE_Report_${this.reportPeriod}.csv`, '\uFEFF' + [headers.join(','), ...rows].join('\n'), 'text/csv;charset=utf-8;');
+      },
+
+      exportReportJSON() {
+        const vehMap = new Map(this.vehicles.map(v => [v.id, v]));
+        const ops = this.getReportOps().map(({ image, ...rest }) => {
+          const v = vehMap.get(rest.vehicleId);
+          return {
+            ...rest,
+            plateSnapshot: rest.plateSnapshot || rest.plate,
+            currentVehiclePlate: (v && v.plates && v.plates[0]) || rest.plate
+          };
+        });
+        this.downloadFile(`VEHISAFE_Report_${this.reportPeriod}.json`, JSON.stringify(ops, null, 2), 'application/json');
+      },
+
+      /* Atomic Backup & Restore */
+      exportFullBackup() {
+        const backup = {
+          app: 'VEHISAFE',
+          schemaVersion: DB.version,
+          exportedAt: new Date().toISOString(),
+          vehicles: this.vehicles,
+          operations: this.operations,
+          audit_logs: this.auditLogs,
+          settings: [{ key: 'lang', value: this.lang }]
+        };
+        this.downloadFile(`VEHISAFE_Backup_${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(backup), 'application/json');
+        this.toast('success', this.t('backupExported'));
+      },
+
+      validateBackupPayload(data) {
+        if (!data || typeof data !== 'object') return false;
+        if (data.app !== 'VEHISAFE') return false;
+        if (typeof data.schemaVersion !== 'number' || data.schemaVersion < 1 || data.schemaVersion > DB.version) return false;
+        if (!Array.isArray(data.vehicles) || !Array.isArray(data.operations)) return false;
+
+        const vIds = new Set();
+        for (const v of data.vehicles) {
+          if (!v || typeof v.id !== 'string' || !v.id.trim() || !Array.isArray(v.plates) || vIds.has(v.id)) return false;
+          if (!v.plates.every(p => typeof p === 'string')) return false;
+          if (v.plateHistory !== undefined && !Array.isArray(v.plateHistory)) return false;
+          vIds.add(v.id);
+          if (v.mainImage && !this.isValidImageDataUrl(v.mainImage)) return false;
+        }
+        const oIds = new Set();
+        for (const o of data.operations) {
+          if (!o || typeof o.id !== 'string' || !o.id.trim() || typeof o.vehicleId !== 'string' || oIds.has(o.id)) return false;
+          if (!vIds.has(o.vehicleId)) return false; // Referential integrity check
+          if (o.identityDecision && typeof o.identityDecision === 'object' && o.identityDecision.targetVehicleId) {
+            if (!vIds.has(o.identityDecision.targetVehicleId)) return false;
+          }
+          oIds.add(o.id);
+          if (this.validateQuantity(o.quantity) === null) return false;
+          if (o.image && !this.isValidImageDataUrl(o.image)) return false;
+        }
+        if (data.audit_logs !== undefined) {
+          if (!Array.isArray(data.audit_logs)) return false;
+          const aIds = new Set();
+          for (const a of data.audit_logs) {
+            if (!a || typeof a.id !== 'string' || typeof a.action !== 'string' || typeof a.timestamp !== 'string' || aIds.has(a.id)) return false;
+            aIds.add(a.id);
+          }
+        }
+        if (data.settings !== undefined) {
+          if (!Array.isArray(data.settings)) return false;
+          for (const s of data.settings) {
+            if (!s || typeof s.key !== 'string') return false;
+            if (s.key === 'lang' && s.value !== 'ar' && s.value !== 'en') return false;
+          }
+        }
+        return true;
+      },
+
+      async importFullBackup(event) {
+        const file = event.target.files && event.target.files[0];
+        event.target.value = '';
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          if (!this.validateBackupPayload(data)) { this.toast('error', this.t('invalidBackup')); return; }
+
+          const mergedAudit = [...(Array.isArray(data.audit_logs) ? data.audit_logs : []), ...this.auditLogs];
+          const dedupAudit = Array.from(new Map(mergedAudit.map(a => [a.id, a])).values());
+          dedupAudit.push(this.createAuditEntry('BACKUP_RESTORE', 'SYSTEM', { vehicles: this.vehicles.length, operations: this.operations.length }, { vehicles: data.vehicles.length, operations: data.operations.length }, 'admin', `Restored backup exported at ${data.exportedAt || 'unknown'}`));
+
+          const txOps = [
+            { store: 'vehicles', type: 'clear' },
+            { store: 'operations', type: 'clear' },
+            { store: 'audit_logs', type: 'clear' },
+            ...data.vehicles.map(v => ({ store: 'vehicles', type: 'put', value: v })),
+            ...data.operations.map(o => ({ store: 'operations', type: 'put', value: { ...o, plateSnapshot: o.plateSnapshot || o.plate } })),
+            ...dedupAudit.map(a => ({ store: 'audit_logs', type: 'put', value: a }))
+          ];
+
+          let restoredLang = this.lang;
+          if (Array.isArray(data.settings)) {
+            for (const s of data.settings) {
+              if (s && s.key === 'lang' && (s.value === 'ar' || s.value === 'en')) {
+                txOps.push({ store: 'settings', type: 'put', value: { key: 'lang', value: s.value } });
+                restoredLang = s.value;
+              }
+            }
+          }
+
+          await DB.writeAtomic(txOps);
+          this.lang = restoredLang;
+          await this.reloadData();
+          this.applyLanguage();
+          this.renderNav();
+          this.renderAll();
+          this.toast('success', this.t('backupRestored'));
+        } catch (err) {
+          console.error(err);
+          this.toast('error', this.t('invalidBackup'));
+        }
+      },
+
+      openClearAllModal() {
+        const body = `
+          <div class="disclaimer-banner" style="margin-bottom:10px;"><div data-i18n="noAuthNotice">${this.escapeHtml(this.t('noAuthNotice'))}</div></div>
+          <p style="color:var(--text-muted);margin-bottom:12px;">${this.t('confirmClearBody')}</p>
+          <div class="form-grid">
+            <div class="form-group"><label class="form-label">${this.t('operatorName')} <span class="req">*</span></label><input type="text" id="clearOp" class="form-control" required /></div>
+            <div class="form-group"><label class="form-label">${this.t('editReasonLabel')}</label><input type="text" id="clearReason" class="form-control" required /></div>
+          </div>`;
+        this.openModal(this.t('confirmClearTitle'), body, `
+          <button class="btn btn-rose btn-sm" id="btnDoClear">${this.t('clearAllData')}</button>
+          <button class="btn btn-ghost btn-sm" onclick="app.closeModal()">${this.t('cancel')}</button>
+        `);
+        document.getElementById('btnDoClear').onclick = async () => {
+          const operator = document.getElementById('clearOp').value.trim();
+          const reason = document.getElementById('clearReason').value.trim();
+          if (!operator || !reason) { this.toast('error', this.t('reasonRequired')); return; }
+          const auditEntry = this.createAuditEntry('CLEAR_ALL_OPERATIONAL', 'SYSTEM', { vehicles: this.vehicles.length, operations: this.operations.length, auditLogsRetained: this.auditLogs.length }, { vehicles: 0, operations: 0, auditLogsRetained: this.auditLogs.length + 1 }, operator, reason);
+          await DB.writeAtomic([
+            { store: 'vehicles', type: 'clear' },
+            { store: 'operations', type: 'clear' },
+            { store: 'audit_logs', type: 'put', value: auditEntry }
+          ]);
+          await this.reloadData();
+          this.renderAll();
+          this.closeModal();
+          this.toast('success', this.t('savedSuccess'));
+        };
+      },
+
+      renderAuditLogs() {
+        document.getElementById('auditCountBadge').textContent = this.auditLogs.length;
+        const container = document.getElementById('auditLogContainer');
+        if (!this.auditLogs.length) { container.innerHTML = `<div class="empty-state">${this.t('emptyOps')}</div>`; return; }
+        container.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Time</th><th>Action</th><th>Record</th><th>${this.t('operatorName')}</th><th>Reason</th></tr></thead><tbody>${
+          this.auditLogs.slice(0, 100).map(a => `<tr>
+            <td>${this.formatDate(a.timestamp)}</td>
+            <td><span class="badge badge-slate">${this.escapeHtml(a.action)}</span></td>
+            <td>${this.escapeHtml(a.recordId)}</td>
+            <td>${this.escapeHtml(a.operator)}</td>
+            <td>${this.escapeHtml(a.reason || '—')}</td>
+          </tr>`).join('')
+        }</tbody></table></div>`;
+      },
+
+      openModal(title, bodyHtml, footerHtml = '') {
+        document.getElementById('modalTitle').textContent = title;
+        document.getElementById('modalBody').innerHTML = bodyHtml;
+        document.getElementById('modalFooter').innerHTML = footerHtml;
+        document.getElementById('modalBackdrop').classList.add('open');
+      },
+
+      closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => app.init());
+  </script>
+</body>
+</html>
